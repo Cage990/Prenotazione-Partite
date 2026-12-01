@@ -140,28 +140,36 @@
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
       padding: 5px;
       border-radius: 12px;
       margin-bottom: 13px;
     }
+    .nav-tabs.has-admin-tab {
+      grid-template-columns: repeat(4, 1fr);
+    }
     .nav-tab {
       background: transparent;
       border: none;
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.83rem;
-      padding: 9px 6px;
+      font-size: 0.8rem;
+      padding: 9px 4px;
       border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
     .nav-tab.active {
       background: var(--surface-2);
       color: var(--primary);
       border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .nav-tab.admin-tab.active {
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.45);
     }
 
     .match-info-bar {
@@ -239,6 +247,17 @@
       padding: 1px 6px;
       border-radius: 6px;
       margin-right: 4px;
+    }
+
+    .signup-time-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     /* Role Tags */
@@ -445,7 +464,7 @@
       text-overflow: ellipsis;
       display: block;
     }
-    .player-roles-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .player-roles-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
 
     /* Album Figurine Grid */
     .figurine-grid {
@@ -534,6 +553,80 @@
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.4);
       color: #7dd3fc;
+    }
+
+    /* Admin Activity Log */
+    .log-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .log-filter-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .log-filter-btn.active {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+    }
+    .log-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .log-cat-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .log-cat-signup  { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .log-cat-cancel  { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .log-cat-match   { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .log-cat-profile { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); }
+    .log-cat-teams   { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .log-cat-stats   { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .log-cat-admin   { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.5); }
+
+    .log-time {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .log-detail {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.38;
+    }
+    .log-actor {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .empty-state {
@@ -756,10 +849,11 @@
   <!-- 3. APP PRINCIPALE -->
   <div id="appScreen" class="container hidden">
     <!-- BARRA SCHEDE -->
-    <div class="nav-tabs">
+    <div id="mainNavTabs" class="nav-tabs">
       <button class="nav-tab active" data-tab="matchTab" type="button">⚽ Partita</button>
       <button class="nav-tab" data-tab="albumTab" type="button">🃏 Album (<span id="tabAlbumCount">0</span>)</button>
       <button class="nav-tab" data-tab="statsTab" type="button">📊 Stats</button>
+      <button id="adminLogNavTab" class="nav-tab admin-tab hidden" data-tab="logTab" type="button">📋 Log</button>
     </div>
 
     <!-- SCHEDA 1: CONVOCAZIONI PARTITA -->
@@ -769,7 +863,7 @@
           <div class="brand-row">
             <img src="icon.svg" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
             <div>
-              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.2</span></div>
+              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.3</span></div>
               <div style="font-size: 0.79rem; color: var(--muted); margin-top: 2px;">Dinamico: da 5 vs 5 fino a 8 vs 8</div>
             </div>
           </div>
@@ -978,6 +1072,28 @@
         <div id="matchHistoryList"></div>
       </div>
     </div>
+
+    <!-- SCHEDA 4: REGISTRO LOG ATTIVITÀ (SOLO ADMIN) -->
+    <div id="logTab" class="hidden">
+      <div class="card">
+        <div class="app-header" style="margin-bottom: 6px;">
+          <div>
+            <div class="app-title">📋 Log Attività Gruppo</div>
+            <div style="font-size: 0.8rem; color: var(--muted);">Cronologia prenotazioni, disdette, modifiche e partite</div>
+          </div>
+          <button id="clearLogsBtn" class="btn-danger-sm" type="button">🗑️ Svuota</button>
+        </div>
+        <div id="logFiltersWrap" class="log-filters">
+          <button type="button" class="log-filter-btn active" data-log-filter="all">Tutti</button>
+          <button type="button" class="log-filter-btn" data-log-filter="signups">Prenotazioni / Disdette</button>
+          <button type="button" class="log-filter-btn" data-log-filter="match">Partite</button>
+          <button type="button" class="log-filter-btn" data-log-filter="profile">Figurine</button>
+          <button type="button" class="log-filter-btn" data-log-filter="teams">Squadre & Stats</button>
+        </div>
+      </div>
+
+      <div id="activityLogList" class="log-list"></div>
+    </div>
   </div>
 
   <!-- MODALE CREAZIONE / IMPOSTAZIONE PARTITA (SOLO ADMIN) -->
@@ -1142,6 +1258,7 @@
     const ADMIN_PIN = "9999";   // <-- PIN riservato agli organizzatori (Admin)
     const MIN_PLAYERS = 10;     // Minimo per 5 vs 5
     const MAX_PLAYERS = 16;     // Massimo per 8 vs 8
+    const MAX_LOG_ENTRIES = 150;
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDtXwT9ckdET-eQe2SPOQMM38ZdweWIHik",
@@ -1217,7 +1334,8 @@
       },
       signups: [],
       players: {},
-      history: []
+      history: [],
+      logs: []
     };
 
     let editingTargetPlayerId = null;
@@ -1228,6 +1346,8 @@
     let isProfileFormOpen = false;
     let migratedLocalProfile = false;
     let pendingMatchEvents = [];
+    let activeTabId = "matchTab";
+    let activeLogFilter = "all";
 
     let lastGeneratedTeams = {
       white: [],
@@ -1254,7 +1374,8 @@
           state = {
             ...state,
             ...saved,
-            matchConfig: { ...state.matchConfig, ...(saved.matchConfig || {}) }
+            matchConfig: { ...state.matchConfig, ...(saved.matchConfig || {}) },
+            logs: Array.isArray(saved.logs) ? saved.logs : []
           };
           if (saved.lastTeams) lastGeneratedTeams = saved.lastTeams;
         }
@@ -1264,6 +1385,63 @@
     function saveLocalState() {
       localStorage.setItem("calcio_v6_state", JSON.stringify({ ...state, lastTeams: lastGeneratedTeams }));
       renderAll();
+    }
+
+    // =========================================================
+    // FORMATTAZIONE DATA & ORA + REGISTRO LOG ATTIVITÀ
+    // =========================================================
+    function formatShortTimestamp(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm} ${hh}:${min}`;
+    }
+
+    function getCurrentActorInfo() {
+      const myId = localStorage.getItem("calcio_my_player_id");
+      const me = myId ? state.players[myId] : null;
+      const admin = isCurrentUserAdmin();
+      return {
+        name: me ? me.name : (admin ? "Admin" : "Utente"),
+        role: admin ? "Admin" : "Giocatore"
+      };
+    }
+
+    async function logActivity(category, label, detail) {
+      const actor = getCurrentActorInfo();
+      const entry = {
+        timestamp: Date.now(),
+        actorName: actor.name,
+        actorRole: actor.role,
+        category,
+        label,
+        detail
+      };
+
+      if (isFirebaseConfigured) {
+        try {
+          await set(push(ref(db, "logs")), entry);
+          if (state.logs.length > MAX_LOG_ENTRIES) {
+            const stale = state.logs.slice(MAX_LOG_ENTRIES);
+            for (const item of stale) {
+              remove(ref(db, `logs/${item.id}`)).catch(() => {});
+            }
+          }
+        } catch (_) {}
+      } else {
+        state.logs.unshift({
+          id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+          ...entry
+        });
+        if (state.logs.length > MAX_LOG_ENTRIES) {
+          state.logs = state.logs.slice(0, MAX_LOG_ENTRIES);
+        }
+        saveLocalState();
+      }
     }
 
     // =========================================================
@@ -1348,8 +1526,12 @@
     // TABS & ROUTING
     // =========================================================
     function switchTab(tabId) {
+      if (tabId === "logTab" && !isCurrentUserAdmin()) {
+        tabId = "matchTab";
+      }
+      activeTabId = tabId;
       document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabId));
-      ["matchTab", "albumTab", "statsTab"].forEach(id => {
+      ["matchTab", "albumTab", "statsTab", "logTab"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
       });
     }
@@ -1404,12 +1586,13 @@
       }
     });
 
-    document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+    document.getElementById("unlockAdminBtn").addEventListener("click", async () => {
       const code = prompt("Inserisci il PIN Admin per sbloccare i controlli organizzatrice:");
       if (code === null) return;
       if (code.trim() === ADMIN_PIN) {
         localStorage.setItem("calcio_is_admin", "1");
         showToast("Modalità Admin attivata!");
+        await logActivity("admin", "Admin", `${getCurrentActorInfo().name} ha sbloccato la modalità Admin`);
         renderAll();
       } else {
         showToast("PIN Admin non valido.");
@@ -1420,6 +1603,7 @@
       localStorage.removeItem("calcio_group_pin");
       localStorage.removeItem("calcio_is_admin");
       document.getElementById("pinInput").value = "";
+      if (activeTabId === "logTab") switchTab("matchTab");
       checkRoute();
     });
 
@@ -1485,6 +1669,14 @@
           state.history = Object.entries(data)
             .map(([id, h]) => ({ id, ...h }))
             .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderAll();
+        });
+
+        onValue(ref(db, "logs"), (snap) => {
+          const data = snap.val() || {};
+          state.logs = Object.entries(data)
+            .map(([id, l]) => ({ id, ...l }))
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           renderAll();
         });
       } else {
@@ -1706,6 +1898,7 @@
 
       const admin = isCurrentUserAdmin();
       const existingDropdownId = document.getElementById("existingPlayerSelect").value;
+      const wasEditingAdminTarget = Boolean(editingTargetPlayerId && state.players[editingTargetPlayerId]);
       let playerId = editingTargetPlayerId || existingDropdownId || localStorage.getItem("calcio_my_player_id");
 
       if (!playerId) {
@@ -1713,12 +1906,13 @@
         if (matchByName) playerId = matchByName.id;
       }
 
+      const isNewCreation = !playerId || !state.players[playerId];
       const prev = (playerId && state.players[playerId]) || {};
       const finalRating = admin ? currentProfileRating : normalizeRating(prev.rating ?? prev.level ?? 3.0);
       const finalIsAdmin = admin ? document.getElementById("profIsAdminCheck").checked : Boolean(prev.isAdmin);
 
       let finalStats = prev.stats || { presences: 0, wins: 0, goals: 0, assists: 0 };
-      if (admin && editingTargetPlayerId && state.players[editingTargetPlayerId]) {
+      if (admin && wasEditingAdminTarget) {
         finalStats = {
           presences: Math.max(0, parseInt(document.getElementById("profStatPresences").value, 10) || 0),
           wins: Math.max(0, parseInt(document.getElementById("profStatWins").value, 10) || 0),
@@ -1769,6 +1963,15 @@
 
       if (!editingTargetPlayerId) {
         localStorage.setItem("calcio_my_player_id", playerId);
+      }
+
+      const numTag = jerseyNum ? ` (#${jerseyNum})` : "";
+      if (wasEditingAdminTarget) {
+        await logActivity("profile", "Figurina", `Modificata figurina di ${name}${numTag} · ${selectedPrimaryRole} · ★ ${finalRating.toFixed(1)}`);
+      } else if (isNewCreation) {
+        await logActivity("profile", "Nuova Figurina", `${name}${numTag} ha creato la propria figurina (${selectedPrimaryRole})`);
+      } else {
+        await logActivity("profile", "Accesso Profilo", `${name}${numTag} si è collegato alla propria figurina`);
       }
 
       isProfileFormOpen = false;
@@ -1847,6 +2050,7 @@
       e.preventDefault();
       if (!isCurrentUserAdmin()) return;
 
+      const wasOpen = isMatchOpen();
       const newConfig = readMatchSetupFormValues();
       const shouldClear = document.getElementById("clearSignupsOnCreateCheck").checked;
 
@@ -1861,6 +2065,12 @@
         if (shouldClear) state.signups = [];
         saveLocalState();
       }
+
+      await logActivity(
+        "match",
+        wasOpen ? "Partita Aggiornata" : "Partita Aperta",
+        `${wasOpen ? "Aggiornata" : "Aperta"} partita: ${getFormattedMatchTitle()}${shouldClear ? " (lista convocati azzerata)" : ""}`
+      );
 
       document.getElementById("matchSetupModal").classList.add("hidden");
       showToast(shouldClear ? "Nuova partita aperta e lista azzerata!" : "Partita aperta! Ora i giocatori possono prenotarsi.");
@@ -1868,6 +2078,7 @@
 
     document.getElementById("directWhatsappInviteBtn").addEventListener("click", async () => {
       if (!isCurrentUserAdmin()) return;
+      const wasOpen = isMatchOpen();
       const newConfig = readMatchSetupFormValues();
       const shouldClear = document.getElementById("clearSignupsOnCreateCheck").checked;
 
@@ -1882,6 +2093,12 @@
         if (shouldClear) state.signups = [];
         saveLocalState();
       }
+
+      await logActivity(
+        "match",
+        wasOpen ? "Convocazione WhatsApp" : "Partita Aperta",
+        `${wasOpen ? "Inviata convocazione" : "Aperta partita e inviato invito"} WhatsApp per ${getFormattedMatchTitle()}`
+      );
 
       document.getElementById("matchSetupModal").classList.add("hidden");
       const text = buildWhatsappOpeningCallupText();
@@ -1900,6 +2117,7 @@
         saveLocalState();
       }
 
+      await logActivity("match", "Partita Chiusa", `Chiuse le prenotazioni per ${getFormattedMatchTitle()}`);
       document.getElementById("matchSetupModal").classList.add("hidden");
       showToast("Partita chiusa. I giocatori vedono solo Album e Stats.");
     });
@@ -2056,7 +2274,7 @@
     // =========================================================
     // PRENOTAZIONI & OSPITI
     // =========================================================
-    async function addSignup(entry) {
+    async function addSignup(entry, isAddedByAdmin = false) {
       if (!isMatchOpen() && !isCurrentUserAdmin()) {
         showToast("Nessuna partita aperta al momento.");
         return;
@@ -2084,17 +2302,38 @@
         state.signups.push({ id: "sgn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), ...payload });
         saveLocalState();
       }
+
+      const totalNow = state.signups.length;
+      if (isAddedByAdmin) {
+        const tag = entry.playerId ? "dall'Album" : "ospite";
+        await logActivity("signup", "Aggiunto da Admin", `Aggiunto ${entry.name} (${tag}, ${payload.primaryRole}) · Iscritti: ${totalNow}`);
+      } else {
+        await logActivity("signup", "Prenotazione", `${entry.name} si è prenotato alla partita (${payload.primaryRole}) · Iscritti: ${totalNow}`);
+      }
+
       showToast(`${entry.name} aggiunto alla partita!`);
     }
 
     async function removeSignup(signupId, name) {
       if (!confirm(`Rimuovere ${name} dalle convocazioni?`)) return;
+      const target = state.signups.find(s => s.id === signupId);
+      const myId = localStorage.getItem("calcio_my_player_id");
+      const isSelf = Boolean(target && target.playerId && target.playerId === myId);
+
       if (isFirebaseConfigured) {
         await remove(ref(db, `match/signups/${signupId}`));
       } else {
         state.signups = state.signups.filter(s => s.id !== signupId);
         saveLocalState();
       }
+
+      const totalNow = state.signups.length;
+      if (isSelf) {
+        await logActivity("cancel", "Disdetta", `${name} ha ritirato la propria prenotazione · Rimasti: ${totalNow}`);
+      } else {
+        await logActivity("cancel", "Rimozione", `Rimosso ${name} dalle convocazioni · Rimasti: ${totalNow}`);
+      }
+
       showToast(`${name} rimosso. Lista aggiornata.`);
     }
 
@@ -2126,7 +2365,7 @@
             primaryRole: me.primaryRole,
             secondaryRoles: me.secondaryRoles,
             rating: me.rating
-          });
+          }, false);
         }
       } finally {
         btn.disabled = false;
@@ -2150,7 +2389,7 @@
         primaryRole: p.primaryRole,
         secondaryRoles: p.secondaryRoles,
         rating: p.rating
-      });
+      }, true);
     });
 
     document.getElementById("guestForm").addEventListener("submit", async (e) => {
@@ -2161,12 +2400,13 @@
       const name = input.value.trim();
       if (!name) return;
       input.value = "";
-      await addSignup({ name, primaryRole: role, secondaryRoles: [], rating: 3.0 });
+      await addSignup({ name, primaryRole: role, secondaryRoles: [], rating: 3.0 }, true);
     });
 
     document.getElementById("resetMatchBtn").addEventListener("click", async () => {
       if (!isCurrentUserAdmin()) return;
       if (!confirm("Vuoi svuotare la lista della partita per la nuova settimana?")) return;
+      const prevCount = state.signups.length;
       if (isFirebaseConfigured) {
         await remove(ref(db, "match/signups"));
         await remove(ref(db, "match/lastTeams"));
@@ -2174,11 +2414,12 @@
         state.signups = [];
         saveLocalState();
       }
+      await logActivity("cancel", "Lista Svuotata", `Svuotate tutte le convocazioni (${prevCount} giocatori rimossi)`);
       showToast("Convocazioni azzerate!");
     });
 
     // =========================================================
-    // RENDER INTERFACCIA, ALBUM & STATS
+    // RENDER INTERFACCIA, ALBUM, STATS & LOG ADMIN
     // =========================================================
     function getPlayerAvatarHtml(playerObj, fallbackName) {
       const photo = playerObj?.photo;
@@ -2204,6 +2445,7 @@
       const admin = isCurrentUserAdmin();
       const fullProfile = p.playerId ? state.players[p.playerId] : null;
       const jersey = fullProfile?.jerseyNumber || p.jerseyNumber;
+      const timeLabel = formatShortTimestamp(p.createdAt);
 
       const myId = localStorage.getItem("calcio_my_player_id");
       const canRemove = admin || (p.playerId && p.playerId === myId);
@@ -2217,7 +2459,10 @@
               <span class="player-name">
                 ${jersey ? `<span class="jersey-pill">#${jersey}</span>` : ""}${escapeHtml(p.name)}
               </span>
-              <div class="player-roles-line">${renderRoleTags(p.primaryRole, p.secondaryRoles)}</div>
+              <div class="player-roles-line">
+                ${renderRoleTags(p.primaryRole, p.secondaryRoles)}
+                ${timeLabel ? `<span class="signup-time-pill" title="Data e ora adesione">🕒 ${timeLabel}</span>` : ""}
+              </div>
             </div>
           </div>
           ${canRemove ? `<button class="btn-danger-sm" data-remove-id="${p.id}" data-remove-name="${escapeHtml(p.name)}">Rimuovi</button>` : ""}
@@ -2229,6 +2474,15 @@
       const admin = isCurrentUserAdmin();
       const matchOpen = isMatchOpen();
       const cfg = state.matchConfig;
+
+      // Scheda Log visibile solo agli Admin
+      const navTabsEl = document.getElementById("mainNavTabs");
+      const logNavTab = document.getElementById("adminLogNavTab");
+      navTabsEl.classList.toggle("has-admin-tab", admin);
+      logNavTab.classList.toggle("hidden", !admin);
+      if (!admin && activeTabId === "logTab") {
+        switchTab("matchTab");
+      }
 
       document.getElementById("adminBadge").classList.toggle("hidden", !admin);
       document.getElementById("openMatchSetupBtn").classList.toggle("hidden", !admin);
@@ -2352,7 +2606,63 @@
 
       renderAlbum(rosterArr, admin);
       renderStatsAndHistory(rosterArr);
+      if (admin) renderActivityLogs();
     }
+
+    function renderActivityLogs() {
+      const listEl = document.getElementById("activityLogList");
+      const allLogs = state.logs || [];
+
+      const filtered = allLogs.filter(item => {
+        if (activeLogFilter === "all") return true;
+        if (activeLogFilter === "signups") return item.category === "signup" || item.category === "cancel";
+        if (activeLogFilter === "match") return item.category === "match";
+        if (activeLogFilter === "profile") return item.category === "profile";
+        if (activeLogFilter === "teams") return item.category === "teams" || item.category === "stats";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">Nessuna attività registrata in questa categoria.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const catClass = `log-cat-${item.category || "match"}`;
+        const timeStr = formatShortTimestamp(item.timestamp);
+        const actorBadge = item.actorRole === "Admin" ? `🛡️ ${escapeHtml(item.actorName || "Admin")}` : escapeHtml(item.actorName || "Giocatore");
+        return `
+          <div class="log-item">
+            <div class="log-item-top">
+              <span class="log-cat-badge ${catClass}">${escapeHtml(item.label || item.category || "Evento")}</span>
+              <span class="log-time">🕒 ${timeStr}</span>
+            </div>
+            <div class="log-detail">${escapeHtml(item.detail || "")}</div>
+            <div class="log-actor">Eseguito da: <strong>${actorBadge}</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("[data-log-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeLogFilter = btn.dataset.logFilter;
+        document.querySelectorAll("[data-log-filter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderActivityLogs();
+      });
+    });
+
+    document.getElementById("clearLogsBtn").addEventListener("click", async () => {
+      if (!isCurrentUserAdmin()) return;
+      if (!confirm("Vuoi cancellare tutta la cronologia del registro attività?")) return;
+      if (isFirebaseConfigured) {
+        await remove(ref(db, "logs"));
+      } else {
+        state.logs = [];
+        saveLocalState();
+      }
+      showToast("Registro attività svuotato.");
+    });
 
     function renderAlbum(rosterArr, admin) {
       const grid = document.getElementById("figurineGrid");
@@ -2570,6 +2880,12 @@
         saveLocalState();
       }
 
+      await logActivity(
+        "stats",
+        "Risultato Salvato",
+        `Registrata partita "${title}": ${cfg.teamAName} ${goalsWhite} - ${goalsColor} ${cfg.teamBName}${shouldCloseMatch ? " (prenotazioni chiuse)" : ""}`
+      );
+
       pendingMatchEvents = [];
       renderPendingEvents();
       document.getElementById("recordMatchForm").reset();
@@ -2588,7 +2904,7 @@
         return;
       }
       renderSkillControls(buckets.starters);
-      buildRoleBalancedTeams(buckets.starters);
+      buildRoleBalancedTeams(buckets.starters, "Generazione Squadre");
       document.getElementById("teamsModal").classList.remove("hidden");
     });
 
@@ -2599,7 +2915,7 @@
     document.getElementById("shuffleTeamsBtn").addEventListener("click", () => {
       if (!isCurrentUserAdmin()) return;
       const buckets = computeMatchBuckets(state.signups);
-      buildRoleBalancedTeams(buckets.starters);
+      buildRoleBalancedTeams(buckets.starters, "Rimescolamento");
     });
 
     function getEffectivePlayerRating(signupItem) {
@@ -2646,6 +2962,8 @@
             if (s.playerId && state.players[s.playerId]) state.players[s.playerId].rating = nextRating;
             saveLocalState();
           }
+
+          await logActivity("teams", "Stelle Modificate", `Valutazione di ${s.name} aggiornata a ★ ${nextRating.toFixed(1)}`);
 
           const buckets = computeMatchBuckets(state.signups);
           renderSkillControls(buckets.starters);
@@ -2730,7 +3048,7 @@
       return { deptCounts, specCounts, skillSum, adaptedPenalty, rotatingGk: deptCounts.GK === 0, mapped };
     }
 
-    function buildRoleBalancedTeams(starters) {
+    function buildRoleBalancedTeams(starters, logActionLabel = "") {
       const cfg = state.matchConfig;
       const n = starters.length;
       const half = Math.ceil(n / 2);
@@ -2785,6 +3103,10 @@
         set(ref(db, "match/lastTeams"), lastGeneratedTeams).catch(() => {});
       } else if (!isFirebaseConfigured) {
         saveLocalState();
+      }
+
+      if (logActionLabel) {
+        logActivity("teams", logActionLabel, `${logActionLabel} squadre (${formatLabel}): ${cfg.teamAName} vs ${cfg.teamBName}`);
       }
 
       const bannerEl = document.getElementById("gkStatusBanner");
