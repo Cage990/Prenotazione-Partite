@@ -4,6 +4,13 @@ Tutte le novità, i miglioramenti e le correzioni introdotte nelle varie version
 
 ---
 
+## [v1.3] - 2026-12-01
+### ✨ Novità & Tracciabilità
+- **Data e ora di adesione nell'elenco prenotati:** Accanto a ciascun giocatore iscritto (titolari, giocatore in attesa del pari e riserve) viene ora mostrato il badge con data e ora esatta di prenotazione in formato corto (`🕒 gg/mm hh:mm`), rendendo immediatamente verificabile l'ordine cronologico di arrivo.
+- **Registro Log Attività (solo Admin):** Aggiunta la quarta scheda **`📋 Log`** riservata esclusivamente agli Admin, con sincronizzazione in tempo reale di tutte le operazioni eseguite dal gruppo (prenotazioni, disdette, rimozioni, apertura/chiusura partite, creazione o modifica figurine, regolazione stelle, generazione squadre e risultati salvati), completa di filtri per categoria e conservazione automatica degli ultimi 150 eventi.
+
+---
+
 ## [v1.2] - 2026-12-01
 ### 🔧 Fix & Miglioramenti post-test
 - **Stelle sempre visibili nell'Album:** Tutti i giocatori possono ora visualizzare la valutazione a stelle (`0.5` → `5.0`) e il punteggio numerico su ogni figurina nell'Album. La possibilità di modificare stelle, ruoli, numero di maglia o statistiche resta riservata esclusivamente agli **Admin** tramite il tasto `✏️ Modifica`.
