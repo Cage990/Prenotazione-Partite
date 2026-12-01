@@ -1,52 +1,45 @@
-# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.1`)
+# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.2`)
 
-Web App / PWA per gestire in tempo reale convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con gestione automatica delle riserve), album figurine del gruppo, sorteggio squadre bilanciato per ruoli e livello, e archivio storico delle partite.
+Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con riserve automatiche), album figurine del gruppo con valutazioni a stelle, sorteggio squadre bilanciato riservato agli Admin e archivio storico delle partite.
 
-🔗 **App Live:** [https://cage990.github.io/Prenotazione-Partite/](https://cage990.github.io/Prenotazione-Partite/)
-
----
-
-## ✨ Funzionalità Principali
-
-* **Convocazioni Dinamiche (5v5 → 8v8):**
-  * Fino a 10 iscritti: avanzamento verso il **5 vs 5**.
-  * Da 10 a 16 iscritti: passaggio automatico a **5v5, 6v6, 7v7, 8v8**; se il numero è dispari, l'ultimo iscritto resta in *attesa del compagno pari*.
-  * Oltre 16 iscritti: scatta la lista **Riserve** con subentro automatico in caso di defezione.
-* **Album Figurine del Gruppo:**
-  * Ogni giocatore crea al primo accesso la propria figurina con foto ottimizzata, numero di maglia, ruolo primario e ruoli secondari.
-* **Generatore Squadre Bilanciato:**
-  * Suddivide i convocati equilibrando reparti (`POR`, `DEF`, `MID`, `ATT`), ruoli specifici e valutazione tecnica (da `0.5` a `5.0` stelle, gestita dagli Admin).
-  * Gestisce automaticamente i casi con 0, 1 o 2+ portieri (*portiere a giro* o adattamento del secondo portiere).
-  * Permette di scaricare la **Scheda Riconoscimento AI (PNG)** con foto e numeri di maglia delle due squadre.
-* **Classifica & Archivio Partite:**
-  * Storico risultati con link agli highlights video, assegnazione rapida di **Gol** e **Assist** e aggiornamento automatico di presenze, vittorie e classifica marcatori.
-* **Condivisione WhatsApp & PWA:**
-  * Copia con un tocco di convocazioni e formazioni formattate per WhatsApp.
-  * Installabile sulla schermata Home di **iPhone (Safari)** e **Android (Chrome)** con aggiornamento automatico tramite Service Worker.
+🔗 **Apri l'app live:** [https://cage990.github.io/Prenotazione-Partite/](https://cage990.github.io/Prenotazione-Partite/)  
+📋 **Storico versioni e novità:** [Consulta il Changelog](./changelog.md)
 
 ---
 
-## 🗂️ Struttura dei File
+## ✨ Funzionalità principali
+
+* **Gestione Partita Aperta / Chiusa (`v1.2`):** Finché un Admin non crea e apre una nuova partita (`➕ Crea e Apri Nuova Partita`), i giocatori visualizzano l'avviso *"Nessuna partita in programma"* e possono consultare esclusivamente **Album** e **Stats**. Le convocazioni possono essere chiuse manualmente o automaticamente al salvataggio del risultato.
+* **Convocazioni dinamiche (5v5 → 8v8):**
+  * **Da 1 a 9 iscritti:** conteggio verso la soglia minima di 10 giocatori per il 5 vs 5.
+  * **Da 10 a 16 iscritti:** formato automatico pari (`5 vs 5`, `6 vs 6`, `7 vs 7`, `8 vs 8`). L'eventuale giocatore dispari resta in **attesa del compagno pari** per sbloccare il formato successivo.
+  * **Oltre 16 iscritti:** tetto massimo `8 vs 8` raggiunto; dal 17° iscritto scatta la **lista riserve** con subentro automatico in caso di rinuncia.
+* **Album Figurine & Stelle visibili:** Ogni giocatore crea la propria figurina al primo accesso con foto primo piano (compressa automaticamente), numero di maglia, ruolo primario e ruoli secondari. Le **stelle (`0.5` → `5.0`)** sono visibili a tutti nell'Album, mentre la modifica dei profili e delle valutazioni è riservata agli Admin.
+* **Generatore Squadre Bilanciate (solo Admin):** Algoritmo di sorteggio esclusivo per gli Admin che bilancia reparti (`POR`, `DEF`, `MID`, `ATT`), ruoli secondari e stelle, gestendo automaticamente il **portiere a giro** se mancano portieri in lista.
+* **Scheda Riconoscimento AI & WhatsApp:** Copia con un tap delle convocazioni o delle formazioni formattate per WhatsApp ed esportazione immagine `PNG` con foto, ruoli e numeri di maglia.
+* **Archivio Partite, Video & Classifiche:** Registrazione risultati, assegnazione rapida di gol e assist, link agli highlights video e classifica automatica di presenze, vittorie, gol e assist.
+* **PWA installabile (iOS & Android):** Aggiungibile alla schermata Home con icona dedicata, modalità a schermo intero e banner di aggiornamento automatico.
+
+---
+
+## 📁 Struttura del Repository
 
 | File | Descrizione |
 | :--- | :--- |
-| `index.html` | Applicazione completa (interfaccia, logica dinamica, Firebase Realtime Database, generatore squadre e canvas PNG). |
-| `manifest.json` | Configurazione Progressive Web App (nome, colori, modalità standalone, icone). |
-| `sw.js` | Service Worker per caching veloce e notifica automatica delle nuove versioni. |
-| `icon.svg` | Logo vettoriale ufficiale dell'app. |
-| `icon-192.png` / `icon-512.png` | Icone raster per schermata Home iOS e Android. |
+| `index.html` | Applicazione completa (UI, logica convocazioni, sorteggio squadre, Album, Stats e Firebase Realtime Database) |
+| `manifest.json` | Configurazione Progressive Web App (nome, colori tema, modalità `standalone` e icone) |
+| `sw.js` | Service Worker per cache offline e rilevamento automatico nuove versioni |
+| `icon.svg` | Logo vettoriale ufficiale dell'app |
+| `icon-192.png` | Icona PNG 192×192 per dispositivi mobili |
+| `icon-512.png` | Icona PNG 512×512 ad alta risoluzione |
+| `README.md` | Documentazione generale del progetto |
+| `changelog.md` | Registro cronologico degli aggiornamenti e dei fix per versione |
 
 ---
 
 ## 🔐 Accesso e Ruoli
 
-* **PIN Gruppo:** consente ai giocatori di creare la propria figurina al primo accesso, prenotarsi/cancellarsi dalla partita, consultare l'Album e generare le squadre.
-* **PIN Admin:** sblocca la configurazione di data/campo della partita, l'inserimento di ospiti o compagni dall'Album, la modifica delle figurine, la regolazione delle stelle e la registrazione dei risultati ufficiali.
+* **PIN Giocatori:** consente di creare la propria figurina al primo accesso, prenotarsi o disdire quando una partita è aperta, consultare l'Album (incluse le stelle) e le Statistiche.
+* **PIN Admin:** sblocca creazione/chiusura partite, modifica di qualsiasi figurina, regolazione stelle, aggiunta ospiti/giocatori extra, generazione squadre e registrazione risultati.
 
----
-
-## 📱 Installazione su Smartphone (Consigliata)
-
-1. Apri [https://cage990.github.io/Prenotazione-Partite/](https://cage990.github.io/Prenotazione-Partite/) dal browser del telefono (**Safari** su iPhone, **Chrome** su Android).
-2. Tocca **Condividi** (iPhone) o il menu **⋮** (Android).
-3. Seleziona **Aggiungi alla schermata Home**.
+> Per personalizzare i codici di accesso, modifica le costanti `GROUP_PIN` e `ADMIN_PIN` nella sezione `<script type="module">` di `index.html`.
