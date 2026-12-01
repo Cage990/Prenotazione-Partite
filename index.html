@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Prenotazione Partite" />
+  <meta name="apple-mobile-web-app-title" content="Partite" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <title>Prenotazione Partite · 5v5 → 8v8</title>
   <style>
     :root {
@@ -39,6 +42,22 @@
     .container { max-width: 580px; margin: 0 auto; }
     .hidden { display: none !important; }
 
+    /* Banner aggiornamento PWA */
+    .update-banner {
+      max-width: 580px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 185, 129, 0.2));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -48,7 +67,28 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    /* Header & Badges */
+    /* Brand Logo & Header */
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .brand-logo-lg {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      margin: 0 auto 10px;
+      display: block;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+
     .app-header {
       display: flex;
       justify-content: space-between;
@@ -58,12 +98,22 @@
     }
 
     .app-title {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+    }
+
+    .version-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 1px 6px;
+      border-radius: 6px;
     }
 
     .badges-stack {
@@ -258,10 +308,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, opacity 0.15s ease;
       text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #052e16; }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-whatsapp { background: #22c55e; color: #052e16; }
@@ -452,6 +503,30 @@
     }
     .score-line { font-size: 1.02rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
 
+    .event-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .event-pill {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .event-pill.assist {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
     .empty-state {
       text-align: center;
       color: var(--muted);
@@ -557,9 +632,15 @@
 </head>
 <body>
 
+  <!-- BANNER AGGIORNAMENTO AUTOMATICO -->
+  <div id="updateBanner" class="update-banner hidden">
+    <span>🔄 Nuova versione disponibile!</span>
+    <button id="applyUpdateBtn" class="btn btn-accent" style="padding: 6px 11px; font-size: 0.78rem;" type="button">Aggiorna ora</button>
+  </div>
+
   <!-- 1. SCHERMATA PIN -->
   <div id="lockScreen" class="center-box card">
-    <div style="font-size: 2.4rem; text-align: center; margin-bottom: 8px;">⚽</div>
+    <img src="icon.svg" alt="Logo" class="brand-logo-lg" onerror="this.style.display='none'" />
     <h1 style="text-align: center; font-size: 1.35rem; margin-bottom: 6px;">Prenotazione Partite</h1>
     <p style="text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 16px;">
       Inserisci il <strong>PIN del gruppo</strong> (oppure il <strong>PIN Admin</strong> se sei un organizzatore).
@@ -630,6 +711,28 @@
           <button type="button" id="profRatingPlus" class="step-btn">+½</button>
         </div>
 
+        <div id="adminStatsEditWrap" class="hidden" style="margin-top: 12px;">
+          <label class="field-label" style="margin-top: 0; color: #d8b4fe;">🛡️ Correzione Manuale Statistiche</label>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+            <div>
+              <span style="font-size: 0.7rem; color: var(--muted);">Pres.</span>
+              <input type="number" id="profStatPresences" min="0" value="0" />
+            </div>
+            <div>
+              <span style="font-size: 0.7rem; color: var(--muted);">Vitt.</span>
+              <input type="number" id="profStatWins" min="0" value="0" />
+            </div>
+            <div>
+              <span style="font-size: 0.7rem; color: var(--muted);">Gol</span>
+              <input type="number" id="profStatGoals" min="0" value="0" />
+            </div>
+            <div>
+              <span style="font-size: 0.7rem; color: var(--muted);">Ass.</span>
+              <input type="number" id="profStatAssists" min="0" value="0" />
+            </div>
+          </div>
+        </div>
+
         <label style="display: flex; align-items: center; gap: 9px; margin-top: 12px; font-size: 0.86rem; cursor: pointer;">
           <input type="checkbox" id="profIsAdminCheck" style="width: 18px; height: 18px;" />
           <span>Concedi privilegi <strong>Admin</strong> a questo giocatore</span>
@@ -654,9 +757,12 @@
     <div id="matchTab">
       <div class="card">
         <div class="app-header">
-          <div>
-            <div class="app-title">⚽ Prenotazione Partite</div>
-            <div style="font-size: 0.79rem; color: var(--muted); margin-top: 2px;">Dinamico: da 5 vs 5 fino a 8 vs 8</div>
+          <div class="brand-row">
+            <img src="icon.svg" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
+            <div>
+              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.1</span></div>
+              <div style="font-size: 0.79rem; color: var(--muted); margin-top: 2px;">Dinamico: da 5 vs 5 fino a 8 vs 8</div>
+            </div>
           </div>
           <div class="badges-stack">
             <span id="syncBadge" class="badge badge-demo">Modalità Locale</span>
@@ -809,8 +915,22 @@
               <input type="number" id="recGoalsColor" min="0" value="0" required />
             </div>
           </div>
+
+          <!-- ASSEGNAZIONE RAPIDA GOL E ASSIST -->
+          <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px;">
+            <label class="field-label" style="margin-top: 0;">⚽ Assegna Gol & Assist (aggiorna classifica)</label>
+            <div style="display: flex; gap: 6px;">
+              <select id="recEventPlayerSelect" style="flex: 1;">
+                <option value="">-- Seleziona giocatore --</option>
+              </select>
+              <button type="button" id="addGoalEventBtn" class="btn btn-primary" style="padding: 8px 10px; font-size: 0.8rem;">+ Gol</button>
+              <button type="button" id="addAssistEventBtn" class="btn btn-accent" style="padding: 8px 10px; font-size: 0.8rem;">+ Ass</button>
+            </div>
+            <div id="pendingEventsList" class="event-tags-wrap"></div>
+          </div>
+
           <input type="url" id="recVideoUrl" placeholder="Link video partita (YouTube / Drive / Campo - opzionale)" />
-          <textarea id="recEventsText" rows="3" placeholder="Highlights e marcatori (es: 12:30 Gol Marco assist Luca, 24:10 Gol Andrea)"></textarea>
+          <textarea id="recEventsText" rows="2" placeholder="Note o minutaggi (opzionale, es: 12:30 Gol Marco su punizione)"></textarea>
           <button type="submit" class="btn btn-primary btn-full">Salva Partita e Aggiorna Statistiche</button>
         </form>
       </div>
@@ -914,6 +1034,17 @@
           </button>
         </div>
       </form>
+
+      <!-- UTILITY GENERAZIONE ICONE PNG PER GITHUB / IPHONE -->
+      <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <label class="field-label" style="margin-top: 0; color: var(--accent);">🎨 Pacchetto Icone iPhone & Android</label>
+        <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;">
+          Scarica le due icone PNG ufficiali (192px e 512px) da caricare nella cartella principale di GitHub per l'icona sulla schermata Home.
+        </p>
+        <button type="button" id="exportPwaIconsBtn" class="btn btn-accent btn-full" style="font-size: 0.83rem;">
+          ⬇️ Scarica icon-192.png e icon-512.png
+        </button>
+      </div>
     </div>
   </div>
 
@@ -984,6 +1115,30 @@
     };
     // =========================================================
 
+    // =========================================================
+    // REGISTRAZIONE SERVICE WORKER & AGGIORNAMENTI AUTOMATICI
+    // =========================================================
+    let pendingWorker = null;
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").then(reg => {
+        reg.addEventListener("updatefound", () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", () => {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              pendingWorker = newWorker;
+              document.getElementById("updateBanner").classList.remove("hidden");
+            }
+          });
+        });
+      }).catch(() => {});
+    }
+
+    document.getElementById("applyUpdateBtn").addEventListener("click", () => {
+      if (pendingWorker) pendingWorker.postMessage({ type: "SKIP_WAITING" });
+      window.location.reload();
+    });
+
     const ROLES = [
       { code: "POR", label: "Portiere",           dept: "GK",  order: 1 },
       { code: "DC",  label: "Difensore Centrale", dept: "DEF", order: 2 },
@@ -1032,6 +1187,7 @@
     let currentProfileRating = 3.0;
     let isProfileFormOpen = false;
     let migratedLocalProfile = false;
+    let pendingMatchEvents = [];
 
     let lastGeneratedTeams = {
       white: [],
@@ -1060,12 +1216,13 @@
             ...saved,
             matchConfig: { ...state.matchConfig, ...(saved.matchConfig || {}) }
           };
+          if (saved.lastTeams) lastGeneratedTeams = saved.lastTeams;
         }
       } catch (_) {}
     }
 
     function saveLocalState() {
-      localStorage.setItem("calcio_v6_state", JSON.stringify(state));
+      localStorage.setItem("calcio_v6_state", JSON.stringify({ ...state, lastTeams: lastGeneratedTeams }));
       renderAll();
     }
 
@@ -1230,6 +1387,15 @@
           if (data.config) {
             state.matchConfig = { ...state.matchConfig, ...data.config };
           }
+          if (data.lastTeams) {
+            lastGeneratedTeams = {
+              white: data.lastTeams.white || [],
+              color: data.lastTeams.color || [],
+              whiteRotatingGk: Boolean(data.lastTeams.whiteRotatingGk),
+              colorRotatingGk: Boolean(data.lastTeams.colorRotatingGk),
+              formatLabel: data.lastTeams.formatLabel || ""
+            };
+          }
           const rawSignups = data.signups || {};
           state.signups = Object.entries(rawSignups)
             .map(([id, s]) => ({ id, ...s }))
@@ -1259,6 +1425,10 @@
           }
 
           populateExistingPlayersDropdown();
+          // Fix race condition: se il form profilo è aperto al primo accesso, mostra il menu nomi appena Firebase risponde
+          if (!document.getElementById("profileScreen").classList.contains("hidden") && !editingTargetPlayerId) {
+            document.getElementById("existingPlayersWrap").classList.toggle("hidden", Object.keys(state.players).length === 0);
+          }
           renderAll();
         });
 
@@ -1363,15 +1533,21 @@
 
       document.getElementById("existingPlayersWrap").classList.toggle("hidden", isEditingExisting || Object.keys(state.players).length === 0);
       document.getElementById("adminProfileFields").classList.toggle("hidden", !admin);
+      document.getElementById("adminStatsEditWrap").classList.toggle("hidden", !(admin && isEditingExisting));
 
       if (isEditingExisting) {
         const p = state.players[targetPlayerId];
+        const st = p.stats || { presences: 0, wins: 0, goals: 0, assists: 0 };
         document.getElementById("profNameInput").value = p.name;
         document.getElementById("profNumberInput").value = p.jerseyNumber || "";
         currentPhotoDataUrl = p.photo || "";
         selectedPrimaryRole = p.primaryRole || "";
         selectedSecondaryRoles = Array.isArray(p.secondaryRoles) ? [...p.secondaryRoles] : [];
         currentProfileRating = normalizeRating(p.rating ?? p.level ?? 3.0);
+        document.getElementById("profStatPresences").value = st.presences || 0;
+        document.getElementById("profStatWins").value = st.wins || 0;
+        document.getElementById("profStatGoals").value = st.goals || 0;
+        document.getElementById("profStatAssists").value = st.assists || 0;
         document.getElementById("profIsAdminCheck").checked = Boolean(p.isAdmin);
       } else {
         populateExistingPlayersDropdown();
@@ -1493,6 +1669,16 @@
       const finalRating = admin ? currentProfileRating : normalizeRating(prev.rating ?? prev.level ?? 3.0);
       const finalIsAdmin = admin ? document.getElementById("profIsAdminCheck").checked : Boolean(prev.isAdmin);
 
+      let finalStats = prev.stats || { presences: 0, wins: 0, goals: 0, assists: 0 };
+      if (admin && editingTargetPlayerId && state.players[editingTargetPlayerId]) {
+        finalStats = {
+          presences: Math.max(0, parseInt(document.getElementById("profStatPresences").value, 10) || 0),
+          wins: Math.max(0, parseInt(document.getElementById("profStatWins").value, 10) || 0),
+          goals: Math.max(0, parseInt(document.getElementById("profStatGoals").value, 10) || 0),
+          assists: Math.max(0, parseInt(document.getElementById("profStatAssists").value, 10) || 0)
+        };
+      }
+
       const profileData = {
         name,
         jerseyNumber: jerseyNum,
@@ -1501,7 +1687,7 @@
         secondaryRoles: selectedSecondaryRoles,
         rating: finalRating,
         isAdmin: finalIsAdmin,
-        stats: prev.stats || { presences: 0, wins: 0, goals: 0, assists: 0 },
+        stats: finalStats,
         updatedAt: Date.now()
       };
 
@@ -1614,7 +1800,10 @@
       state.matchConfig = newConfig;
       if (isFirebaseConfigured) {
         await update(ref(db, "match"), { config: newConfig });
-        if (shouldClear) await remove(ref(db, "match/signups"));
+        if (shouldClear) {
+          await remove(ref(db, "match/signups"));
+          await remove(ref(db, "match/lastTeams"));
+        }
       } else {
         if (shouldClear) state.signups = [];
         saveLocalState();
@@ -1632,7 +1821,10 @@
       state.matchConfig = newConfig;
       if (isFirebaseConfigured) {
         await update(ref(db, "match"), { config: newConfig });
-        if (shouldClear) await remove(ref(db, "match/signups"));
+        if (shouldClear) {
+          await remove(ref(db, "match/signups"));
+          await remove(ref(db, "match/lastTeams"));
+        }
       } else {
         if (shouldClear) state.signups = [];
         saveLocalState();
@@ -1641,6 +1833,103 @@
       const text = buildWhatsappOpeningCallupText();
       const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank", "noopener");
+    });
+
+    // =========================================================
+    // ESPORTATORE ICONE PNG (192x192 e 512x512) PER IPHONE/ANDROID
+    // =========================================================
+    function drawAppCrestPng(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const s = size / 512;
+
+      // Sfondo scuro
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, size, size);
+
+      // Bordo sottile
+      ctx.strokeStyle = "#263554";
+      ctx.lineWidth = 8 * s;
+      ctx.strokeRect(14 * s, 14 * s, 484 * s, 484 * s);
+
+      // Scudetto centrale
+      ctx.beginPath();
+      ctx.moveTo(256 * s, 68 * s);
+      ctx.lineTo(404 * s, 122 * s);
+      ctx.lineTo(404 * s, 252 * s);
+      ctx.bezierCurveTo(404 * s, 348 * s, 338 * s, 416 * s, 256 * s, 448 * s);
+      ctx.bezierCurveTo(174 * s, 416 * s, 108 * s, 348 * s, 108 * s, 252 * s);
+      ctx.lineTo(108 * s, 122 * s);
+      ctx.closePath();
+      ctx.fillStyle = "#131c31";
+      ctx.fill();
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 16 * s;
+      ctx.stroke();
+
+      // Linee campo
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 6 * s;
+      ctx.beginPath();
+      ctx.moveTo(132 * s, 248 * s);
+      ctx.lineTo(380 * s, 248 * s);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(256 * s, 248 * s, 54 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pallone centrale
+      ctx.beginPath();
+      ctx.arc(256 * s, 248 * s, 68 * s, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#0b1120";
+      ctx.lineWidth = 8 * s;
+      ctx.stroke();
+
+      // Pentagono centrale
+      const pts = [
+        [256, 214], [286, 236], [275, 271], [237, 271], [226, 236]
+      ];
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => {
+        if (i === 0) ctx.moveTo(px * s, py * s);
+        else ctx.lineTo(px * s, py * s);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "#0b1120";
+      ctx.fill();
+
+      // Stella oro superiore
+      ctx.fillStyle = "#eab308";
+      ctx.beginPath();
+      const star = [
+        [256, 96], [265, 115], [286, 118], [271, 132], [275, 153],
+        [256, 143], [237, 153], [241, 132], [226, 118], [247, 115]
+      ];
+      star.forEach(([sx, sy], i) => {
+        if (i === 0) ctx.moveTo(sx * s, sy * s);
+        else ctx.lineTo(sx * s, sy * s);
+      });
+      ctx.closePath();
+      ctx.fill();
+
+      return canvas.toDataURL("image/png");
+    }
+
+    document.getElementById("exportPwaIconsBtn").addEventListener("click", () => {
+      [192, 512].forEach((sz, idx) => {
+        setTimeout(() => {
+          const a = document.createElement("a");
+          a.download = `icon-${sz}.png`;
+          a.href = drawAppCrestPng(sz);
+          a.click();
+        }, idx * 350);
+      });
+      showToast("Download di icon-192.png e icon-512.png avviato!");
     });
 
     // =========================================================
@@ -1743,6 +2032,7 @@
     }
 
     document.getElementById("toggleMySignupBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("toggleMySignupBtn");
       const myId = localStorage.getItem("calcio_my_player_id");
       const me = state.players[myId];
       if (!me) {
@@ -1752,18 +2042,23 @@
         return;
       }
 
-      const existing = state.signups.find(s => s.playerId === myId || s.name.toLowerCase() === me.name.toLowerCase());
-      if (existing) {
-        await removeSignup(existing.id, me.name);
-      } else {
-        await addSignup({
-          playerId: myId,
-          name: me.name,
-          jerseyNumber: me.jerseyNumber,
-          primaryRole: me.primaryRole,
-          secondaryRoles: me.secondaryRoles,
-          rating: me.rating
-        });
+      btn.disabled = true;
+      try {
+        const existing = state.signups.find(s => s.playerId === myId || s.name.toLowerCase() === me.name.toLowerCase());
+        if (existing) {
+          await removeSignup(existing.id, me.name);
+        } else {
+          await addSignup({
+            playerId: myId,
+            name: me.name,
+            jerseyNumber: me.jerseyNumber,
+            primaryRole: me.primaryRole,
+            secondaryRoles: me.secondaryRoles,
+            rating: me.rating
+          });
+        }
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1803,6 +2098,7 @@
       if (!confirm("Vuoi svuotare la lista della partita per la nuova settimana?")) return;
       if (isFirebaseConfigured) {
         await remove(ref(db, "match/signups"));
+        await remove(ref(db, "match/lastTeams"));
       } else {
         state.signups = [];
         saveLocalState();
@@ -1905,6 +2201,11 @@
         `<option value="">-- Seleziona dall'Album (${availableRoster.length} disponibili) --</option>` +
         availableRoster.map(p => `<option value="${p.id}">${p.jerseyNumber ? "#" + p.jerseyNumber + " " : ""}${escapeHtml(p.name)} (${getRoleInfo(p.primaryRole).code})</option>`).join("");
 
+      const rosterByName = [...rosterArr].sort((a, b) => a.name.localeCompare(b.name));
+      document.getElementById("recEventPlayerSelect").innerHTML =
+        `<option value="">-- Seleziona giocatore --</option>` +
+        rosterByName.map(p => `<option value="${p.id}">${p.jerseyNumber ? "#" + p.jerseyNumber + " " : ""}${escapeHtml(p.name)}</option>`).join("");
+
       const buckets = computeMatchBuckets(state.signups);
       document.getElementById("formatPill").textContent = buckets.modeLabel;
       document.getElementById("formatSub").textContent = buckets.subLabel;
@@ -1945,7 +2246,7 @@
     function renderAlbum(rosterArr, admin) {
       const grid = document.getElementById("figurineGrid");
       document.getElementById("albumSubtitle").textContent = admin
-        ? "Modalità Admin: tocca ✏️ su qualsiasi card per modificare ruoli, numero o stelle."
+        ? "Modalità Admin: tocca ✏️ su qualsiasi card per modificare ruoli, numero, stelle o stats."
         : "Numeri di maglia, ruoli e presenze del gruppo.";
 
       if (rosterArr.length === 0) {
@@ -2038,6 +2339,38 @@
       copyText(text, "Elenco numeri copiato!");
     });
 
+    // Gestione eventi Gol & Assist nella registrazione partita
+    function renderPendingEvents() {
+      const wrap = document.getElementById("pendingEventsList");
+      wrap.innerHTML = pendingMatchEvents.map((ev, idx) => `
+        <span class="event-pill ${ev.type === "assist" ? "assist" : ""}">
+          ${ev.type === "goal" ? "⚽ Gol" : "👟 Assist"}: ${escapeHtml(ev.name)}
+          <button type="button" data-del-ev="${idx}" style="background:none; border:none; color:inherit; font-weight:900; cursor:pointer;">×</button>
+        </span>
+      `).join("");
+
+      wrap.querySelectorAll("[data-del-ev]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          pendingMatchEvents.splice(parseInt(btn.dataset.delEv, 10), 1);
+          renderPendingEvents();
+        });
+      });
+    }
+
+    function addPendingMatchEvent(type) {
+      const sel = document.getElementById("recEventPlayerSelect");
+      const pid = sel.value;
+      if (!pid || !state.players[pid]) {
+        showToast("Seleziona prima un giocatore dall'elenco.");
+        return;
+      }
+      pendingMatchEvents.push({ playerId: pid, name: state.players[pid].name, type });
+      renderPendingEvents();
+    }
+
+    document.getElementById("addGoalEventBtn").addEventListener("click", () => addPendingMatchEvent("goal"));
+    document.getElementById("addAssistEventBtn").addEventListener("click", () => addPendingMatchEvent("assist"));
+
     // Registra Partita & Aggiorna Statistiche (Solo Admin)
     document.getElementById("recordMatchForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2048,7 +2381,12 @@
       const goalsWhite = parseInt(document.getElementById("recGoalsWhite").value, 10) || 0;
       const goalsColor = parseInt(document.getElementById("recGoalsColor").value, 10) || 0;
       const videoUrl = document.getElementById("recVideoUrl").value.trim();
-      const events = document.getElementById("recEventsText").value.trim();
+      const manualNotes = document.getElementById("recEventsText").value.trim();
+
+      const autoSummary = pendingMatchEvents
+        .map(ev => `${ev.type === "goal" ? "⚽ Gol" : "👟 Assist"}: ${ev.name}`)
+        .join("\n");
+      const combinedEvents = [autoSummary, manualNotes].filter(Boolean).join("\n");
 
       const matchRecord = {
         title,
@@ -2057,29 +2395,57 @@
         goalsWhite,
         goalsColor,
         videoUrl,
-        events,
+        events: combinedEvents,
         createdAt: Date.now()
       };
 
       const whiteWon = goalsWhite > goalsColor;
       const colorWon = goalsColor > goalsWhite;
 
-      const updatePlayerStats = async (playerId, won) => {
-        if (!playerId || !state.players[playerId]) return;
+      // Mappa aggiornamenti cumulativi per giocatore
+      const deltas = {};
+      const ensureDelta = (pid) => {
+        if (!deltas[pid]) deltas[pid] = { presences: 0, wins: 0, goals: 0, assists: 0 };
+      };
+
+      for (const p of (lastGeneratedTeams.white || [])) {
+        if (p.playerId && state.players[p.playerId]) {
+          ensureDelta(p.playerId);
+          deltas[p.playerId].presences += 1;
+          if (whiteWon) deltas[p.playerId].wins += 1;
+        }
+      }
+
+      for (const p of (lastGeneratedTeams.color || [])) {
+        if (p.playerId && state.players[p.playerId]) {
+          ensureDelta(p.playerId);
+          deltas[p.playerId].presences += 1;
+          if (colorWon) deltas[p.playerId].wins += 1;
+        }
+      }
+
+      for (const ev of pendingMatchEvents) {
+        if (ev.playerId && state.players[ev.playerId]) {
+          ensureDelta(ev.playerId);
+          if (ev.type === "goal") deltas[ev.playerId].goals += 1;
+          if (ev.type === "assist") deltas[ev.playerId].assists += 1;
+        }
+      }
+
+      for (const [playerId, d] of Object.entries(deltas)) {
         const p = state.players[playerId];
         const st = { presences: 0, wins: 0, goals: 0, assists: 0, ...(p.stats || {}) };
-        st.presences += 1;
-        if (won) st.wins += 1;
+        st.presences += d.presences;
+        st.wins += d.wins;
+        st.goals += d.goals;
+        st.assists += d.assists;
 
         if (isFirebaseConfigured) {
           await update(ref(db, `players/${playerId}/stats`), st);
         } else {
           state.players[playerId].stats = st;
         }
-      };
-
-      for (const p of lastGeneratedTeams.white) await updatePlayerStats(p.playerId, whiteWon);
-      for (const p of lastGeneratedTeams.color) await updatePlayerStats(p.playerId, colorWon);
+      }
 
       if (isFirebaseConfigured) {
         await set(push(ref(db, "history")), matchRecord);
@@ -2088,8 +2454,10 @@
         saveLocalState();
       }
 
+      pendingMatchEvents = [];
+      renderPendingEvents();
       document.getElementById("recordMatchForm").reset();
-      showToast("Partita salvata nello storico!");
+      showToast("Partita salvata e classifica aggiornata!");
     });
 
     // =========================================================
@@ -2295,6 +2663,13 @@
 
       const formatLabel = `${bestSplit.white.length} vs ${bestSplit.color.length}`;
       lastGeneratedTeams = { ...bestSplit, formatLabel };
+
+      // Persiste le ultime squadre su Firebase per accredito presenze/vittorie anche dopo riavvio
+      if (isFirebaseConfigured && isCurrentUserAdmin()) {
+        set(ref(db, "match/lastTeams"), lastGeneratedTeams).catch(() => {});
+      } else if (!isFirebaseConfigured) {
+        saveLocalState();
+      }
 
       const bannerEl = document.getElementById("gkStatusBanner");
       if (bestSplit.whiteRotatingGk && bestSplit.colorRotatingGk) {
