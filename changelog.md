@@ -1,0 +1,28 @@
+# 📋 Changelog — Prenotazione Partite (5v5 → 8v8)
+
+Tutte le novità, i miglioramenti e le correzioni introdotte nelle varie versioni della Web App / PWA.
+
+---
+
+## [v1.2] - 2026-12-01
+### 🔧 Fix & Miglioramenti post-test
+- **Stelle sempre visibili nell'Album:** Tutti i giocatori possono ora visualizzare la valutazione a stelle (`0.5` → `5.0`) e il punteggio numerico su ogni figurina nell'Album. La possibilità di modificare stelle, ruoli, numero di maglia o statistiche resta riservata esclusivamente agli **Admin** tramite il tasto `✏️ Modifica`.
+- **Generazione Squadre riservata agli Admin:** Il pulsante `👕 Genera Squadre` è ora visibile e cliccabile solo per gli Admin; per gli utenti standard viene nascosto e il tasto `📋 Copia WhatsApp` si adatta a tutta larghezza.
+- **Gestione stato Partita (Aperta / Chiusa):** Finché un Admin non crea e apre una partita (`➕ Crea e Apri Nuova Partita` o `⚙️ Partita`), gli utenti normali visualizzano l'avviso *"Nessuna partita in programma"* senza poter effettuare prenotazioni e possono consultare esclusivamente le sezioni **Album** e **Stats**.
+- **Chiusura automatica e manuale delle convocazioni:** Aggiunto il pulsante `🔒 Chiudi Partita` nelle impostazioni Admin e l'opzione per chiudere automaticamente le prenotazioni al salvataggio del risultato a fine gara.
+
+---
+
+## [v1.1] - 2026-11-30
+### ✨ Novità & PWA
+- **Installazione su smartphone (PWA):** Aggiunti `manifest.json` e Service Worker (`sw.js`) con supporto all'installazione su schermata Home per iOS (Safari) e Android (Chrome) e banner di aggiornamento automatico in-app.
+- **Identità visiva e icone ufficiali:** Introdotto lo scudetto vettoriale (`icon.svg`), le icone PNG (`icon-192.png` e `icon-512.png`) e il generatore PNG integrato nel pannello Admin.
+- **Indicatore versione:** Aggiunto il badge versione accanto al titolo principale dell'app.
+
+---
+
+## [v1.0] - 2026-11-29
+### 🚀 Rilascio Iniziale
+- **Convocazioni dinamiche (5v5 → 8v8):** Gestione automatica dei titolari (minimo 10, massimo 16), slot di attesa per il giocatore dispari e lista riserve con subentro automatico in caso di rinuncia.
+- **Album Figurine & Live Sync:** Sincronizzazione in tempo reale tramite Firebase Realtime Database con profili giocatore, numero di maglia, ruolo primario, ruoli secondari e foto primo piano compressa.
+- **Bilanciamento Squadre & Condivisione:** Algoritmo di sorteggio equilibrato per reparti, ruoli secondari e stelle, gestione automatica del portiere a giro, esportazione scheda riconoscimento AI (`PNG`), messaggi formattati per WhatsApp e archivio storico partite con classifica marcatori/assist.
