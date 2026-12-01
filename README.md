@@ -1,6 +1,6 @@
-# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.2`)
+# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.3`)
 
-Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con riserve automatiche), album figurine del gruppo con valutazioni a stelle, sorteggio squadre bilanciato riservato agli Admin e archivio storico delle partite.
+Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con riserve automatiche), orario certificato di adesione per ogni iscritto, album figurine con valutazioni a stelle, sorteggio squadre bilanciato, registro attività Admin e archivio storico delle partite.
 
 🔗 **Apri l'app live:** [https://cage990.github.io/Prenotazione-Partite/](https://cage990.github.io/Prenotazione-Partite/)  
 📋 **Storico versioni e novità:** [Consulta il Changelog](./changelog.md)
@@ -9,13 +9,15 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 
 ## ✨ Funzionalità principali
 
-* **Gestione Partita Aperta / Chiusa (`v1.2`):** Finché un Admin non crea e apre una nuova partita (`➕ Crea e Apri Nuova Partita`), i giocatori visualizzano l'avviso *"Nessuna partita in programma"* e possono consultare esclusivamente **Album** e **Stats**. Le convocazioni possono essere chiuse manualmente o automaticamente al salvataggio del risultato.
-* **Convocazioni dinamiche (5v5 → 8v8):**
+* **Gestione Partita Aperta / Chiusa:** Finché un Admin non crea e apre una nuova partita (`➕ Crea e Apri Nuova Partita`), i giocatori visualizzano l'avviso *"Nessuna partita in programma"* e possono consultare esclusivamente **Album** e **Stats**. Le convocazioni possono essere chiuse manualmente o automaticamente al salvataggio del risultato.
+* **Convocazioni dinamiche (5v5 → 8v8) con data e ora di adesione:**
+  * Ogni prenotazione riporta il timestamp in formato corto (`🕒 gg/mm hh:mm`) accanto al nome del giocatore, rendendo trasparente l'ordine di arrivo.
   * **Da 1 a 9 iscritti:** conteggio verso la soglia minima di 10 giocatori per il 5 vs 5.
   * **Da 10 a 16 iscritti:** formato automatico pari (`5 vs 5`, `6 vs 6`, `7 vs 7`, `8 vs 8`). L'eventuale giocatore dispari resta in **attesa del compagno pari** per sbloccare il formato successivo.
   * **Oltre 16 iscritti:** tetto massimo `8 vs 8` raggiunto; dal 17° iscritto scatta la **lista riserve** con subentro automatico in caso di rinuncia.
 * **Album Figurine & Stelle visibili:** Ogni giocatore crea la propria figurina al primo accesso con foto primo piano (compressa automaticamente), numero di maglia, ruolo primario e ruoli secondari. Le **stelle (`0.5` → `5.0`)** sono visibili a tutti nell'Album, mentre la modifica dei profili e delle valutazioni è riservata agli Admin.
 * **Generatore Squadre Bilanciate (solo Admin):** Algoritmo di sorteggio esclusivo per gli Admin che bilancia reparti (`POR`, `DEF`, `MID`, `ATT`), ruoli secondari e stelle, gestendo automaticamente il **portiere a giro** se mancano portieri in lista.
+* **Registro Log Attività (solo Admin):** Scheda **`📋 Log`** visibile solo agli Admin che registra in tempo reale prenotazioni, disdette, modifiche alle figurine, apertura/chiusura partite, generazione squadre e risultati salvati, con filtri per categoria.
 * **Scheda Riconoscimento AI & WhatsApp:** Copia con un tap delle convocazioni o delle formazioni formattate per WhatsApp ed esportazione immagine `PNG` con foto, ruoli e numeri di maglia.
 * **Archivio Partite, Video & Classifiche:** Registrazione risultati, assegnazione rapida di gol e assist, link agli highlights video e classifica automatica di presenze, vittorie, gol e assist.
 * **PWA installabile (iOS & Android):** Aggiungibile alla schermata Home con icona dedicata, modalità a schermo intero e banner di aggiornamento automatico.
@@ -26,7 +28,7 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 
 | File | Descrizione |
 | :--- | :--- |
-| `index.html` | Applicazione completa (UI, logica convocazioni, sorteggio squadre, Album, Stats e Firebase Realtime Database) |
+| `index.html` | Applicazione completa (UI, logica convocazioni, sorteggio squadre, Album, Stats, Log Admin e Firebase Realtime Database) |
 | `manifest.json` | Configurazione Progressive Web App (nome, colori tema, modalità `standalone` e icone) |
 | `sw.js` | Service Worker per cache offline e rilevamento automatico nuove versioni |
 | `icon.svg` | Logo vettoriale ufficiale dell'app |
@@ -40,6 +42,6 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 ## 🔐 Accesso e Ruoli
 
 * **PIN Giocatori:** consente di creare la propria figurina al primo accesso, prenotarsi o disdire quando una partita è aperta, consultare l'Album (incluse le stelle) e le Statistiche.
-* **PIN Admin:** sblocca creazione/chiusura partite, modifica di qualsiasi figurina, regolazione stelle, aggiunta ospiti/giocatori extra, generazione squadre e registrazione risultati.
+* **PIN Admin:** sblocca creazione/chiusura partite, modifica di qualsiasi figurina, regolazione stelle, aggiunta ospiti/giocatori extra, generazione squadre, registrazione risultati e consultazione del **Log Attività**.
 
 > Per personalizzare i codici di accesso, modifica le costanti `GROUP_PIN` e `ADMIN_PIN` nella sezione `<script type="module">` di `index.html`.
