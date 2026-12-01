@@ -691,7 +691,6 @@
               <div id="meRolesDisplay" class="player-roles-line"></div>
             </div>
           </div>
-          <!-- Visibile solo agli Admin -->
           <button id="editMyProfileBtn" class="btn-icon hidden" type="button">✏️ Figurina</button>
         </div>
 
@@ -868,7 +867,7 @@
         <input type="text" id="matchVenueInput" placeholder="Es. Centro Sportivo Pompei · Campo 2" />
 
         <label class="field-label">Link Web App Prenotazioni (incluso nei messaggi)</label>
-        <input type="url" id="matchAppUrlInput" placeholder="https://tuonome.github.io/prenotazione-partite/" />
+        <input type="url" id="matchAppUrlInput" placeholder="https://cage990.github.io/Prenotazione-Partite/" />
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
           <div>
@@ -967,7 +966,7 @@
     import { getDatabase, ref, push, set, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     // =========================================================
-    // CONFIGURAZIONE PIN & DATABASE
+    // CONFIGURAZIONE PIN & DATABASE FIREBASE
     // =========================================================
     const GROUP_PIN = "2026";   // <-- PIN per i giocatori standard
     const ADMIN_PIN = "9999";   // <-- PIN riservato agli organizzatori (Admin)
@@ -975,13 +974,13 @@
     const MAX_PLAYERS = 16;     // Massimo per 8 vs 8
 
     const FIREBASE_CONFIG = {
-      apiKey: "INSERISCI_QUI_API_KEY",
-      authDomain: "INSERISCI_QUI_AUTH_DOMAIN",
-      databaseURL: "INSERISCI_QUI_DATABASE_URL",
-      projectId: "INSERISCI_QUI_PROJECT_ID",
-      storageBucket: "INSERISCI_QUI_STORAGE_BUCKET",
-      messagingSenderId: "INSERISCI_QUI_SENDER_ID",
-      appId: "INSERISCI_QUI_APP_ID"
+      apiKey: "AIzaSyDtXwT9ckdET-eQe2SPOQMM38ZdweWIHik",
+      authDomain: "prenotazione-partite.firebaseapp.com",
+      databaseURL: "https://prenotazione-partite-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "prenotazione-partite",
+      storageBucket: "prenotazione-partite.firebasestorage.app",
+      messagingSenderId: "626223087262",
+      appId: "1:626223087262:web:ea36f15c723969a4be458f"
     };
     // =========================================================
 
@@ -1005,7 +1004,7 @@
       `<option value="${r.code}" ${r.code === "MEZ" ? "selected" : ""}>${r.label}</option>`
     ).join("");
 
-    const isFirebaseConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("INSERISCI_");
+    const isFirebaseConfigured = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("INSERISCI_"));
     let db = null;
 
     let state = {
@@ -1015,7 +1014,7 @@
         fixedTime: "22:00",
         customDateText: "",
         venue: "Campo da definire",
-        appUrl: "",
+        appUrl: "https://cage990.github.io/Prenotazione-Partite/",
         teamAIcon: "⚪",
         teamAName: "Bianchi",
         teamBIcon: "🔵",
@@ -1032,6 +1031,7 @@
     let currentPhotoDataUrl = "";
     let currentProfileRating = 3.0;
     let isProfileFormOpen = false;
+    let migratedLocalProfile = false;
 
     let lastGeneratedTeams = {
       white: [],
@@ -1060,11 +1060,6 @@
             ...saved,
             matchConfig: { ...state.matchConfig, ...(saved.matchConfig || {}) }
           };
-          // Pulisce eventuale prefisso duplicato dalla versione precedente
-          if (state.matchConfig.venue && state.matchConfig.venue.includes(" · ")) {
-            const parts = state.matchConfig.venue.split(" · ");
-            state.matchConfig.venue = parts[parts.length - 1].trim();
-          }
         }
       } catch (_) {}
     }
@@ -1116,7 +1111,7 @@
       const configuredUrl = (state.matchConfig.appUrl || "").trim();
       if (configuredUrl) return configuredUrl;
       if (window.location.href.startsWith("http")) return window.location.href;
-      return "[Inserisci link GitHub Pages nelle impostazioni Partita]";
+      return "https://cage990.github.io/Prenotazione-Partite/";
     }
 
     // =========================================================
@@ -1242,11 +1237,27 @@
           renderAll();
         });
 
-        onValue(ref(db, "players"), (snap) => {
+        onValue(ref(db, "players"), async (snap) => {
           const data = snap.val() || {};
           const map = {};
           Object.entries(data).forEach(([id, p]) => { map[id] = { id, ...p }; });
           state.players = map;
+
+          // Migrazione automatica eventuale figurina salvata in locale
+          const myId = localStorage.getItem("calcio_my_player_id");
+          if (myId && !state.players[myId] && !migratedLocalProfile) {
+            migratedLocalProfile = true;
+            try {
+              const localSaved = JSON.parse(localStorage.getItem("calcio_v6_state") || "{}");
+              const localProfile = localSaved.players && localSaved.players[myId];
+              if (localProfile && localProfile.name) {
+                const { id, ...cleanProfile } = localProfile;
+                await set(ref(db, `players/${myId}`), cleanProfile);
+                return;
+              }
+            } catch (_) {}
+          }
+
           populateExistingPlayersDropdown();
           renderAll();
         });
@@ -1556,7 +1567,7 @@
       document.getElementById("matchFixedTime").value = cfg.fixedTime || "22:00";
       document.getElementById("matchCustomDateText").value = cfg.customDateText || "";
       document.getElementById("matchVenueInput").value = cfg.venue || "";
-      document.getElementById("matchAppUrlInput").value = cfg.appUrl || (window.location.href.startsWith("http") ? window.location.href : "");
+      document.getElementById("matchAppUrlInput").value = cfg.appUrl || "https://cage990.github.io/Prenotazione-Partite/";
       document.getElementById("teamAIconInput").value = cfg.teamAIcon || "⚪";
       document.getElementById("teamANameInput").value = cfg.teamAName || "Bianchi";
       document.getElementById("teamBIconInput").value = cfg.teamBIcon || "🔵";
@@ -1613,7 +1624,6 @@
       showToast(shouldClear ? "Nuova partita creata e lista azzerata!" : "Impostazioni partita salvate!");
     });
 
-    // Salva e invia subito l'apertura convocazioni su WhatsApp
     document.getElementById("directWhatsappInviteBtn").addEventListener("click", async () => {
       if (!isCurrentUserAdmin()) return;
       const newConfig = readMatchSetupFormValues();
@@ -2408,7 +2418,6 @@
     // =========================================================
     // ESPORTAZIONE WHATSAPP
     // =========================================================
-    // 1. Messaggio pulito di apertura convocazioni (giorno, orario, campo e link)
     function buildWhatsappOpeningCallupText() {
       const venue = (state.matchConfig.venue || "Campo da definire").trim();
       const link = getResolvedBookingLink();
@@ -2420,7 +2429,6 @@
       return text;
     }
 
-    // 2. Messaggio aggiornato con la lista iscritti (se 0 iscritti, usa il messaggio di apertura)
     function buildWhatsappCallupText() {
       if (state.signups.length === 0) {
         return buildWhatsappOpeningCallupText();
