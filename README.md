@@ -1,6 +1,6 @@
-# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.3`)
+# ⚽ Prenotazione Partite · 5v5 → 8v8 (`v1.4`)
 
-Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con riserve automatiche), orario certificato di adesione per ogni iscritto, album figurine con valutazioni a stelle, sorteggio squadre bilanciato, registro attività Admin e archivio storico delle partite.
+Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (da **5 vs 5** fino a **8 vs 8** con riserve automatiche), orario di adesione per ogni iscritto, album figurine con valutazioni a stelle, sorteggio squadre bilanciato, registro attività Admin e archivio storico delle partite.
 
 🔗 **Apri l'app live:** [https://cage990.github.io/Prenotazione-Partite/](https://cage990.github.io/Prenotazione-Partite/)  
 📋 **Storico versioni e novità:** [Consulta il Changelog](./changelog.md)
@@ -20,7 +20,7 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 * **Registro Log Attività (solo Admin):** Scheda **`📋 Log`** visibile solo agli Admin che registra in tempo reale prenotazioni, disdette, modifiche alle figurine, apertura/chiusura partite, generazione squadre e risultati salvati, con filtri per categoria.
 * **Scheda Riconoscimento AI & WhatsApp:** Copia con un tap delle convocazioni o delle formazioni formattate per WhatsApp ed esportazione immagine `PNG` con foto, ruoli e numeri di maglia.
 * **Archivio Partite, Video & Classifiche:** Registrazione risultati, assegnazione rapida di gol e assist, link agli highlights video e classifica automatica di presenze, vittorie, gol e assist.
-* **PWA installabile (iOS & Android):** Aggiungibile alla schermata Home con icona dedicata, modalità a schermo intero e banner di aggiornamento automatico.
+* **PWA installabile & Sicurezza Firebase:** Aggiungibile alla schermata Home (iOS e Android) con aggiornamenti automatici tramite Service Worker e database protetto con autenticazione anonima Firebase (`auth != null`).
 
 ---
 
@@ -28,7 +28,7 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 
 | File | Descrizione |
 | :--- | :--- |
-| `index.html` | Applicazione completa (UI, logica convocazioni, sorteggio squadre, Album, Stats, Log Admin e Firebase Realtime Database) |
+| `index.html` | Applicazione completa (UI, logica convocazioni, sorteggio squadre, Album, Stats, Log Admin, Firebase Auth e Realtime Database) |
 | `manifest.json` | Configurazione Progressive Web App (nome, colori tema, modalità `standalone` e icone) |
 | `sw.js` | Service Worker per cache offline e rilevamento automatico nuove versioni |
 | `icon.svg` | Logo vettoriale ufficiale dell'app |
@@ -41,7 +41,7 @@ Web App / PWA sincronizzata in tempo reale per gestire convocazioni dinamiche (d
 
 ## 🔐 Accesso e Ruoli
 
-* **PIN Giocatori:** consente di creare la propria figurina al primo accesso, prenotarsi o disdire quando una partita è aperta, consultare l'Album (incluse le stelle) e le Statistiche.
+* **PIN Giocatori:** autentica la sessione su Firebase in modo trasparente, consente di creare la propria figurina al primo accesso, prenotarsi o disdire quando una partita è aperta, consultare l'Album (incluse le stelle) e le Statistiche.
 * **PIN Admin:** sblocca creazione/chiusura partite, modifica di qualsiasi figurina, regolazione stelle, aggiunta ospiti/giocatori extra, generazione squadre, registrazione risultati e consultazione del **Log Attività**.
 
 > Per personalizzare i codici di accesso, modifica le costanti `GROUP_PIN` e `ADMIN_PIN` nella sezione `<script type="module">` di `index.html`.
