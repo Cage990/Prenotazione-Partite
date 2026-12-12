@@ -863,7 +863,7 @@
           <div class="brand-row">
             <img src="icon.svg" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
             <div>
-              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.3</span></div>
+              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.4</span></div>
               <div style="font-size: 0.79rem; color: var(--muted); margin-top: 2px;">Dinamico: da 5 vs 5 fino a 8 vs 8</div>
             </div>
           </div>
@@ -1249,6 +1249,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, push, set, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     // =========================================================
@@ -1317,6 +1318,8 @@
 
     const isFirebaseConfigured = Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("INSERISCI_"));
     let db = null;
+    let auth = null;
+    let authPromise = null;
 
     let state = {
       matchConfig: {
@@ -1359,12 +1362,29 @@
 
     if (isFirebaseConfigured) {
       const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
       db = getDatabase(app);
       const badge = document.getElementById("syncBadge");
       badge.textContent = "Live Sync";
       badge.className = "badge badge-live";
     } else {
       loadLocalState();
+    }
+
+    async function ensureFirebaseAuth() {
+      if (!isFirebaseConfigured || !auth) return true;
+      if (auth.currentUser) return true;
+      if (!authPromise) {
+        authPromise = signInAnonymously(auth)
+          .then(() => true)
+          .catch((err) => {
+            authPromise = null;
+            console.error("Errore Firebase Auth:", err);
+            showToast("⚠️ Attiva 'Anonimo' in Firebase Authentication!");
+            return false;
+          });
+      }
+      return authPromise;
     }
 
     function loadLocalState() {
@@ -1424,6 +1444,7 @@
 
       if (isFirebaseConfigured) {
         try {
+          await ensureFirebaseAuth();
           await set(push(ref(db, "logs")), entry);
           if (state.logs.length > MAX_LOG_ENTRIES) {
             const stale = state.logs.slice(MAX_LOG_ENTRIES);
@@ -1544,7 +1565,7 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
     });
 
-    function checkRoute() {
+    async function checkRoute() {
       const savedPin = localStorage.getItem("calcio_group_pin");
       const myPlayerId = localStorage.getItem("calcio_my_player_id");
 
@@ -1557,6 +1578,9 @@
         return;
       }
 
+      if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
+      }
       startSync();
 
       if (!myPlayerId || isProfileFormOpen) {
@@ -1934,6 +1958,7 @@
       };
 
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         if (!playerId) {
           const newRef = push(ref(db, "players"));
           playerId = newRef.key;
@@ -2056,6 +2081,7 @@
 
       state.matchConfig = newConfig;
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await update(ref(db, "match"), { config: newConfig });
         if (shouldClear) {
           await remove(ref(db, "match/signups"));
@@ -2084,6 +2110,7 @@
 
       state.matchConfig = newConfig;
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await update(ref(db, "match"), { config: newConfig });
         if (shouldClear) {
           await remove(ref(db, "match/signups"));
@@ -2112,6 +2139,7 @@
 
       state.matchConfig.isOpen = false;
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await update(ref(db, "match/config"), { isOpen: false });
       } else {
         saveLocalState();
@@ -2297,6 +2325,7 @@
       };
 
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await set(push(ref(db, "match/signups")), payload);
       } else {
         state.signups.push({ id: "sgn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), ...payload });
@@ -2321,6 +2350,7 @@
       const isSelf = Boolean(target && target.playerId && target.playerId === myId);
 
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await remove(ref(db, `match/signups/${signupId}`));
       } else {
         state.signups = state.signups.filter(s => s.id !== signupId);
@@ -2408,6 +2438,7 @@
       if (!confirm("Vuoi svuotare la lista della partita per la nuova settimana?")) return;
       const prevCount = state.signups.length;
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await remove(ref(db, "match/signups"));
         await remove(ref(db, "match/lastTeams"));
       } else {
@@ -2656,6 +2687,7 @@
       if (!isCurrentUserAdmin()) return;
       if (!confirm("Vuoi cancellare tutta la cronologia del registro attività?")) return;
       if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
         await remove(ref(db, "logs"));
       } else {
         state.logs = [];
@@ -2853,6 +2885,10 @@
         }
       }
 
+      if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
+      }
+
       for (const [playerId, d] of Object.entries(deltas)) {
         const p = state.players[playerId];
         const st = { presences: 0, wins: 0, goals: 0, assists: 0, ...(p.stats || {}) };
@@ -2954,6 +2990,7 @@
 
           s.rating = nextRating;
           if (isFirebaseConfigured) {
+            await ensureFirebaseAuth();
             await update(ref(db, `match/signups/${s.id}`), { rating: nextRating });
             if (s.playerId && state.players[s.playerId]) {
               await update(ref(db, `players/${s.playerId}`), { rating: nextRating });
