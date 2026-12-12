@@ -1,4 +1,4 @@
-const CACHE_NAME = "partite-pwa-v1.4";
+const CACHE_NAME = "partite-pwa-v1.5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
