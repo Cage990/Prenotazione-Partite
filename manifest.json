@@ -1,25 +1,26 @@
 {
   "name": "Prenotazione Partite · 5v5 → 8v8",
-  "short_name": "Partite",
-  "description": "Convocazioni dinamiche 5v5-8v8, album figurine e sorteggio squadre bilanciato.",
-  "start_url": "./",
+  "short_name": "Partite 8v8",
+  "description": "Convocazioni dinamiche 5v5 → 8v8, Album Figurine Walkout, sorteggio squadre bilanciato e classifiche.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "lang": "it",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon.svg",
