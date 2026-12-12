@@ -4,6 +4,17 @@ Tutte le novità, i miglioramenti e le correzioni introdotte nelle varie version
 
 ---
 
+## [v1.5] - 2026-12-12
+### 🔐 Sicurezza Profili & Autonomia Giocatori
+- **PIN Personale per ogni figurina:** Ogni giocatore imposta un PIN numerico personale (4–6 cifre) alla creazione o al primo collegamento della propria scheda, proteggendo l'accesso al profilo da nuovi dispositivi o dopo lo svuotamento della cache. Gli Admin possono visualizzare, modificare o reimpostare il PIN di qualsiasi giocatore dal pannello `✏️ Modifica`.
+- **Modifica autonoma Foto e PIN:** Aggiunto il tasto `📷 Foto / PIN` nella barra personale e sulla propria figurina nell'Album, permettendo a ogni giocatore di aggiornare o rimuovere la foto primo piano (con ritaglio quadrato e compressione automatica) e modificare il proprio PIN in autonomia.
+
+### ⚡ Valutazione Stile EA FC & Gestione Archivio
+- **Calcolatore Abilità stile FC:** Introdotto il secondo passaggio guidato nella creazione e modifica delle figurine con 6 parametri numerici su scala `40 – 99` (`VEL, TIR, PAS, DRI, DIF, FIS` per i giocatori di movimento; `TUFF, PRESA, RINV, RIFL, VEL, PIAZ` per i portieri `POR`). L'app calcola in tempo reale l'**Overall (`OVR`)** pesato sul ruolo principale e assegna automaticamente le **Stelle (`0.5` → `5.0`)**, lasciando agli Admin la possibilità di ritoccare singoli parametri o stelle.
+- **Eliminazione partite archiviate (solo Admin):** Aggiunto il pulsante `🗑️ Elimina` sulle partite salvate nell'archivio storico (`📊 Stats`), con storno automatico di presenze, vittorie, gol e assist collegati dalla classifica.
+
+---
+
 ## [v1.4] - 2026-12-12
 ### 🔐 Sicurezza & Autenticazione Database
 - **Autenticazione Anonima Silenziosa:** Integrato `Firebase Authentication` (`signInAnonymously`) al momento dell'accesso tramite PIN, mantenendo l'ingresso immediato per i giocatori senza richiedere registrazioni o account esterni.
