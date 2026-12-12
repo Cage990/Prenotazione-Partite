@@ -3,39 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#05070d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Partite" />
+  <meta name="apple-mobile-web-app-title" content="Partite 8v8" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <title>Prenotazione Partite · 5v5 → 8v8</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1b2640;
-      --border: #263554;
-      --text: #f1f5f9;
+      --bg: #05070d;
+      --bg-glow-cyan: rgba(0, 240, 255, 0.13);
+      --bg-glow-gold: rgba(251, 191, 36, 0.10);
+      --surface: rgba(13, 19, 34, 0.90);
+      --surface-solid: #0d1322;
+      --surface-2: rgba(22, 32, 56, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-strong: rgba(0, 240, 255, 0.42);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #10b981;
-      --accent: #38bdf8;
+      --primary: #00e676;
+      --primary-dark: #032615;
+      --accent: #00f0ff;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --gold: #eab308;
-      --purple: #a855f7;
-      --radius: 14px;
+      --gold: #fbbf24;
+      --purple: #c084fc;
+      --font-display: "Barlow Condensed", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 0%, var(--bg-glow-cyan) 0%, transparent 46%),
+        radial-gradient(circle at 86% 6%, var(--bg-glow-gold) 0%, transparent 42%),
+        linear-gradient(180deg, #070b16 0%, #05070d 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 12px 48px;
+      padding: 14px 12px 92px;
       line-height: 1.45;
     }
 
@@ -46,9 +61,9 @@
     .update-banner {
       max-width: 580px;
       margin: 0 auto 12px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 185, 129, 0.2));
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(0, 230, 118, 0.18));
       border: 1px solid var(--accent);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px 13px;
       display: flex;
       justify-content: space-between;
@@ -56,6 +71,7 @@
       gap: 10px;
       font-size: 0.84rem;
       font-weight: 700;
+      backdrop-filter: blur(10px);
     }
 
     .card {
@@ -64,29 +80,43 @@
       border-radius: var(--radius);
       padding: 15px;
       margin-bottom: 13px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-walkout-hero {
+      border-color: var(--border-strong);
+      background:
+        linear-gradient(145deg, rgba(16, 26, 48, 0.94) 0%, rgba(10, 15, 28, 0.96) 100%);
+    }
+    .card-walkout-hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
     }
 
     /* Brand Logo & Header */
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      filter: drop-shadow(0 4px 12px rgba(0, 240, 255, 0.35));
     }
     .brand-logo-lg {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
+      width: 78px;
+      height: 78px;
       margin: 0 auto 10px;
       display: block;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+      filter: drop-shadow(0 8px 22px rgba(0, 240, 255, 0.35));
     }
 
     .app-header {
@@ -98,22 +128,27 @@
     }
 
     .app-title {
-      font-size: 1.18rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .version-tag {
-      font-size: 0.65rem;
+      font-family: var(--font-body);
+      font-size: 0.64rem;
       font-weight: 800;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 1px 6px;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 2px 6px;
       border-radius: 6px;
+      letter-spacing: 0.03em;
     }
 
     .badges-stack {
@@ -124,52 +159,69 @@
     }
 
     .badge {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       white-space: nowrap;
     }
-    .badge-live { background: rgba(16, 185, 129, 0.16); color: var(--primary); border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-demo { background: rgba(245, 158, 11, 0.16); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.35); }
-    .badge-admin { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .badge-live { background: rgba(0, 230, 118, 0.15); color: var(--primary); border: 1px solid rgba(0, 230, 118, 0.4); }
+    .badge-demo { background: rgba(245, 158, 11, 0.16); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-admin { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
 
-    /* Navigation Tabs */
+    /* Bottom Navigation Bar (App Nativa) */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(8, 12, 23, 0.92);
+      border-top: 1px solid var(--border-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+    }
     .nav-tabs {
+      max-width: 580px;
+      margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 13px;
+      gap: 6px;
     }
     .nav-tabs.has-admin-tab {
       grid-template-columns: repeat(4, 1fr);
     }
     .nav-tab {
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.8rem;
-      padding: 9px 4px;
-      border-radius: 9px;
+      font-size: 0.76rem;
+      padding: 7px 4px;
+      border-radius: 11px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       white-space: nowrap;
     }
+    .nav-tab .tab-ico { font-size: 1.08rem; line-height: 1; }
     .nav-tab.active {
-      background: var(--surface-2);
-      color: var(--primary);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.16), rgba(0, 230, 118, 0.10));
+      color: var(--accent);
+      border-color: rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
     }
     .nav-tab.admin-tab.active {
-      color: #d8b4fe;
-      border-color: rgba(168, 85, 247, 0.45);
+      background: rgba(192, 132, 252, 0.16);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.15);
     }
 
     .match-info-bar {
@@ -177,28 +229,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.72);
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      font-size: 0.89rem;
+      font-size: 0.88rem;
     }
 
     .teams-versus-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
-    /* Format Banner */
+    /* Walkout Format Banner & Progress Track */
     .format-banner {
       margin-top: 11px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.10), rgba(251, 191, 36, 0.08));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 12px;
       padding: 11px 13px;
     }
     .format-top {
@@ -206,51 +258,88 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-    .format-pill { font-weight: 800; font-size: 0.94rem; color: var(--primary); }
-    .format-sub { font-size: 0.8rem; color: var(--muted); }
+    .format-pill {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.08rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+    .format-sub { font-size: 0.79rem; color: var(--muted); margin-top: 6px; }
+
+    .walkout-steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .walkout-step {
+      background: rgba(8, 13, 25, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 7px;
+      padding: 3px 4px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .walkout-step.reached {
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.24), rgba(0, 240, 255, 0.2));
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.22);
+    }
+    .walkout-step.building {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: var(--gold);
+    }
 
     /* Closed Match Notice */
     .closed-match-box {
       text-align: center;
       padding: 18px 12px;
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
+      background: rgba(8, 13, 25, 0.65);
+      border: 1px dashed var(--border-strong);
       border-radius: 12px;
     }
 
     /* Avatars & Jersey Badges */
     .avatar-circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--border);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: var(--font-display);
       font-weight: 800;
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       color: var(--accent);
       overflow: hidden;
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
     .jersey-pill {
-      background: rgba(234, 179, 8, 0.16);
+      font-family: var(--font-display);
+      background: rgba(251, 191, 36, 0.16);
       color: #fde047;
-      border: 1px solid rgba(234, 179, 8, 0.4);
-      font-size: 0.72rem;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-size: 0.78rem;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 0px 6px;
       border-radius: 6px;
       margin-right: 4px;
     }
 
     .signup-time-pill {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       color: var(--muted);
       background: rgba(148, 163, 184, 0.1);
@@ -262,19 +351,20 @@
 
     /* Role Tags */
     .role-tag {
-      font-size: 0.67rem;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       display: inline-block;
     }
-    .dept-GK  { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .dept-DEF { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.38); }
-    .dept-MID { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.38); }
-    .dept-ATT { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.38); }
-    .role-sec { opacity: 0.72; font-weight: 600; }
+    .dept-GK  { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .dept-DEF { background: rgba(0, 240, 255, 0.16); color: #67e8f9; border: 1px solid rgba(0, 240, 255, 0.38); }
+    .dept-MID { background: rgba(0, 230, 118, 0.16); color: #6ee7b7; border: 1px solid rgba(0, 230, 118, 0.38); }
+    .dept-ATT { background: rgba(244, 63, 94, 0.20); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.42); }
+    .role-sec { opacity: 0.75; font-weight: 700; }
 
     /* Stars Rating Component */
     .stars-wrap {
@@ -284,7 +374,8 @@
       vertical-align: middle;
     }
     .stars-num {
-      font-size: 0.74rem;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--gold);
       margin-left: 4px;
@@ -299,7 +390,7 @@
       padding: 8px 12px;
     }
     .step-btn {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       color: var(--text);
       width: 34px;
@@ -314,7 +405,7 @@
     /* Inputs & Buttons */
     input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="time"], select, textarea {
       width: 100%;
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 10px 12px;
@@ -323,14 +414,14 @@
       outline: none;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.14); }
 
     input[type="range"] {
       -webkit-appearance: none;
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: var(--surface);
+      background: #080d19;
       border: 1px solid var(--border);
       outline: none;
     }
@@ -340,13 +431,14 @@
       height: 20px;
       border-radius: 50%;
       background: var(--gold);
-      border: 2px solid #0b1120;
+      border: 2px solid #05070d;
       cursor: pointer;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
     }
 
     .btn {
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 11px 14px;
       font-size: 0.9rem;
       font-weight: 700;
@@ -355,19 +447,28 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, opacity 0.15s ease;
       text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 16px rgba(0, 230, 118, 0.28);
+    }
     .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-whatsapp { background: #22c55e; color: #052e16; }
-    .btn-accent { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
-    .btn-admin { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .btn-danger-sm { background: transparent; color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); padding: 5px 8px; font-size: 0.76rem; border-radius: 8px; cursor: pointer; }
-    .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 5px 9px; font-size: 0.78rem; cursor: pointer; }
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #25d366 0%, #16a34a 100%);
+      color: #032615;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+    }
+    .btn-accent { background: rgba(0, 240, 255, 0.14); color: #67e8f9; border: 1px solid rgba(0, 240, 255, 0.42); }
+    .btn-admin { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .btn-danger-sm { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 5px 8px; font-size: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 700; }
+    .btn-icon { background: rgba(15, 22, 38, 0.85); border: 1px solid var(--border); color: var(--muted); border-radius: 9px; padding: 5px 9px; font-size: 0.77rem; font-weight: 600; cursor: pointer; }
+    .btn-icon:hover { color: var(--text); border-color: var(--border-strong); }
     .btn-full { width: 100%; }
 
     /* Profile Setup & Photo Upload */
@@ -375,8 +476,8 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
+      background: rgba(8, 13, 25, 0.7);
+      border: 1px dashed var(--border-strong);
       padding: 12px;
       border-radius: 12px;
       margin-bottom: 10px;
@@ -386,7 +487,7 @@
       height: 68px;
       border-radius: 12px;
       border: 2px solid var(--gold);
-      background: var(--surface);
+      background: var(--surface-solid);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -401,21 +502,21 @@
 
     .field-label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       margin: 12px 0 6px;
     }
     .chips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .chip-btn {
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 8px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -423,15 +524,15 @@
       align-items: center;
       gap: 6px;
     }
-    .chip-code { font-size: 0.66rem; font-weight: 800; padding: 2px 5px; border-radius: 5px; flex-shrink: 0; }
-    .chip-btn.active { background: rgba(16, 185, 129, 0.2); border-color: var(--primary); color: #6ee7b7; }
-    .chip-btn.active-sec { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: #7dd3fc; }
+    .chip-code { font-family: var(--font-display); font-size: 0.72rem; font-weight: 800; padding: 1px 5px; border-radius: 5px; flex-shrink: 0; }
+    .chip-btn.active { background: rgba(0, 230, 118, 0.18); border-color: var(--primary); color: #6ee7b7; }
+    .chip-btn.active-sec { background: rgba(0, 240, 255, 0.16); border-color: var(--accent); color: #67e8f9; }
     .chip-btn:disabled { opacity: 0.32; cursor: not-allowed; }
 
     /* FC Calculator & Preview Card */
     .fc-live-banner {
-      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid rgba(234, 179, 8, 0.65);
+      background: linear-gradient(145deg, #151e36 0%, #090e1c 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.7);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
@@ -439,26 +540,29 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.14);
     }
     .fc-ovr-circle {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(234, 179, 8, 0.16);
-      border: 1px solid rgba(234, 179, 8, 0.5);
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 12px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       flex-shrink: 0;
     }
     .fc-ovr-num {
-      font-size: 1.65rem;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
       font-weight: 900;
-      line-height: 1;
+      line-height: 0.95;
       color: #fde047;
     }
     .fc-ovr-role {
-      font-size: 0.72rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
       font-weight: 800;
       color: #fef08a;
       margin-top: 2px;
@@ -469,7 +573,7 @@
       gap: 8px;
     }
     .fc-slider-row {
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.75);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
@@ -483,12 +587,14 @@
       margin-bottom: 6px;
     }
     .fc-val-pill {
+      font-family: var(--font-display);
       font-weight: 900;
-      font-size: 0.86rem;
-      padding: 1px 7px;
+      font-size: 0.95rem;
+      padding: 0px 8px;
       border-radius: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
     }
     .fc-controls-line {
       display: flex;
@@ -496,7 +602,7 @@
       gap: 8px;
     }
     .fc-mini-btn {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
       color: var(--text);
       width: 28px;
@@ -511,11 +617,12 @@
     .me-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
     .section-title {
-      font-size: 0.78rem;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 800;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
@@ -527,10 +634,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.72);
       border: 1px solid var(--border);
       padding: 8px 10px;
-      border-radius: 11px;
+      border-radius: 12px;
       gap: 8px;
     }
     .player-item.waiting { border-left: 3px solid var(--accent); }
@@ -538,25 +645,26 @@
 
     .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .slot-num {
-      width: 23px;
-      height: 23px;
-      border-radius: 6px;
-      background: rgba(16, 185, 129, 0.16);
+      font-family: var(--font-display);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(0, 230, 118, 0.16);
       color: var(--primary);
       font-weight: 800;
-      font-size: 0.74rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .player-item.waiting .slot-num { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .player-item.waiting .slot-num { background: rgba(0, 240, 255, 0.16); color: var(--accent); }
     .player-item.reserve .slot-num { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
 
     .player-meta { min-width: 0; }
     .player-name {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -564,7 +672,9 @@
     }
     .player-roles-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
 
-    /* Album Figurine Grid (Stile FC) */
+    /* =========================================================
+       ALBUM FIGURINE GRID — EA FC WALKOUT TIERS
+       ========================================================= */
     .figurine-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -573,63 +683,122 @@
     @media (min-width: 460px) { .figurine-grid { grid-template-columns: repeat(3, 1fr); } }
 
     .figurine-card {
-      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid rgba(234, 179, 8, 0.55);
-      border-radius: 12px;
+      border-radius: 14px 14px 18px 18px;
       padding: 9px;
       text-align: center;
       position: relative;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
+    .figurine-card::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: linear-gradient(125deg, transparent 42%, rgba(255, 255, 255, 0.08) 50%, transparent 58%);
+      pointer-events: none;
+    }
+
+    /* Tier 1: Speciale Walkout (85+) */
+    .tier-special {
+      background: linear-gradient(160deg, #1b1538 0%, #0d1224 55%, #261b08 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 8px 22px rgba(251, 191, 36, 0.24), inset 0 0 18px rgba(0, 240, 255, 0.14);
+    }
+    .tier-special .fig-ovr-val { color: #fde047; text-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+
+    /* Tier 2: Oro Raro (75-84) */
+    .tier-gold {
+      background: linear-gradient(165deg, #2b2109 0%, #151107 65%, #241b08 100%);
+      border: 2px solid rgba(234, 179, 8, 0.72);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.16);
+    }
+    .tier-gold .fig-ovr-val { color: #facc15; }
+
+    /* Tier 3: Argento (65-74) */
+    .tier-silver {
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 70%, #1e293b 100%);
+      border: 2px solid rgba(148, 163, 184, 0.65);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.45);
+    }
+    .tier-silver .fig-ovr-val { color: #e2e8f0; }
+
+    /* Tier 4: Bronzo (<65) */
+    .tier-bronze {
+      background: linear-gradient(165deg, #28180e 0%, #140c08 70%, #24150c 100%);
+      border: 2px solid rgba(217, 119, 6, 0.62);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    .tier-bronze .fig-ovr-val { color: #fb923c; }
+
     .fig-top-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
+      align-items: flex-start;
+      margin-bottom: 5px;
     }
     .fig-ovr-badge {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      line-height: 1.05;
+      line-height: 0.95;
     }
     .fig-ovr-val {
+      font-family: var(--font-display);
       font-weight: 900;
-      font-size: 1.05rem;
-      color: #fde047;
+      font-size: 1.32rem;
     }
-    .fig-num { font-weight: 800; font-size: 0.78rem; color: #fef08a; }
+    .fig-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 1px;
+    }
     .fig-photo {
       width: 72px;
       height: 72px;
       margin: 0 auto 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(5, 7, 13, 0.65);
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.3rem;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
       font-weight: 800;
       color: var(--muted);
     }
     .fig-photo img { width: 100%; height: 100%; object-fit: cover; }
-    .fig-name { font-weight: 800; font-size: 0.88rem; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fig-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.02rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .fig-fc-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 2px 6px;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(5, 7, 13, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
-      padding: 5px 6px;
+      padding: 4px 6px;
       margin-top: 6px;
-      font-size: 0.67rem;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
     }
     .fig-fc-item {
       display: flex;
@@ -642,22 +811,27 @@
     .fig-stats {
       margin-top: 6px;
       padding-top: 5px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
       justify-content: space-around;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--muted);
     }
-    .fig-stats strong { display: block; color: var(--text); font-size: 0.82rem; }
+    .fig-stats strong {
+      display: block;
+      font-family: var(--font-display);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
 
     /* Stats Table & Match Cards */
     .stats-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    .stats-table th { text-align: left; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--border); }
-    .stats-table td { padding: 8px 4px; border-bottom: 1px solid rgba(38, 53, 84, 0.45); }
+    .stats-table th { text-align: left; color: var(--muted); font-size: 0.71rem; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    .stats-table td { padding: 8px 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.14); }
     .match-history-item {
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.72);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 11px;
       margin-bottom: 9px;
     }
@@ -667,7 +841,13 @@
       align-items: flex-start;
       gap: 8px;
     }
-    .score-line { font-size: 1.02rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .score-line {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 3px 0;
+    }
 
     .event-tags-wrap {
       display: flex;
@@ -676,10 +856,10 @@
       margin-top: 4px;
     }
     .event-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(0, 230, 118, 0.14);
+      border: 1px solid rgba(0, 230, 118, 0.4);
       color: #6ee7b7;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
@@ -688,9 +868,9 @@
       gap: 5px;
     }
     .event-pill.assist {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+      background: rgba(0, 240, 255, 0.14);
+      border-color: rgba(0, 240, 255, 0.4);
+      color: #67e8f9;
     }
 
     /* Admin Activity Log */
@@ -701,18 +881,18 @@
       margin-top: 8px;
     }
     .log-filter-btn {
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.8);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
     }
     .log-filter-btn.active {
-      background: rgba(168, 85, 247, 0.2);
-      border-color: rgba(168, 85, 247, 0.5);
+      background: rgba(192, 132, 252, 0.2);
+      border-color: rgba(192, 132, 252, 0.5);
       color: #e9d5ff;
     }
     .log-list {
@@ -721,9 +901,9 @@
       gap: 7px;
     }
     .log-item {
-      background: var(--surface-2);
+      background: rgba(8, 13, 25, 0.75);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 9px 11px;
       font-size: 0.82rem;
     }
@@ -735,23 +915,23 @@
       margin-bottom: 4px;
     }
     .log-cat-badge {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 6px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
-    .log-cat-signup  { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .log-cat-cancel  { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .log-cat-match   { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .log-cat-profile { background: rgba(234, 179, 8, 0.18); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); }
-    .log-cat-teams   { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
-    .log-cat-stats   { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .log-cat-admin   { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.5); }
+    .log-cat-signup  { background: rgba(0, 230, 118, 0.16); color: #6ee7b7; border: 1px solid rgba(0, 230, 118, 0.4); }
+    .log-cat-cancel  { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .log-cat-match   { background: rgba(0, 240, 255, 0.16); color: #67e8f9; border: 1px solid rgba(0, 240, 255, 0.4); }
+    .log-cat-profile { background: rgba(251, 191, 36, 0.16); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .log-cat-teams   { background: rgba(192, 132, 252, 0.18); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .log-cat-stats   { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .log-cat-admin   { background: rgba(192, 132, 252, 0.22); color: #f3e8ff; border: 1px solid rgba(192, 132, 252, 0.5); }
 
     .log-time {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -770,56 +950,59 @@
     .empty-state {
       text-align: center;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       padding: 16px 10px;
       border: 1px dashed var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
     }
 
-    .center-box { max-width: 460px; margin: 20px auto 0; }
-    .error-text { color: var(--danger); font-size: 0.84rem; margin: 6px 0; min-height: 18px; }
-    .warn-text { color: var(--warning); font-size: 0.8rem; margin-top: 4px; }
+    .center-box { max-width: 460px; margin: 18px auto 0; }
+    .error-text { color: #f87171; font-size: 0.83rem; margin: 6px 0; min-height: 18px; }
+    .warn-text { color: var(--warning); font-size: 0.79rem; margin-top: 4px; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.86);
+      background: rgba(2, 5, 12, 0.88);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       padding: 10px;
-      z-index: 50;
+      z-index: 60;
     }
     @media (min-width: 560px) { .modal-backdrop { align-items: center; } }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
       width: 100%;
       max-width: 550px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-header h3 { font-family: var(--font-display); font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.02em; }
     .gk-status-banner {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      color: #fcd34d;
-      font-size: 0.8rem;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde047;
+      font-size: 0.79rem;
       padding: 8px 10px;
       border-radius: 9px;
       margin-bottom: 10px;
     }
     .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
-    .team-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .team-box h4 { font-size: 0.86rem; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .team-box { background: rgba(8, 13, 25, 0.85); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .team-box h4 { font-family: var(--font-display); font-size: 0.98rem; text-transform: uppercase; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     .rotating-gk-pill {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px dashed rgba(245, 158, 11, 0.45);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
       color: #fbbf24;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       padding: 4px 7px;
       border-radius: 7px;
@@ -835,24 +1018,24 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 0;
-      border-bottom: 1px solid rgba(38, 53, 84, 0.5);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
       font-size: 0.84rem;
       gap: 8px;
     }
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1e293b;
+      background: #0d1528;
       color: #fff;
-      border: 1px solid var(--primary);
+      border: 1px solid var(--accent);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       z-index: 100;
       text-align: center;
       max-width: 92vw;
@@ -864,7 +1047,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 18px;
+      margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
@@ -874,31 +1057,33 @@
 
   <!-- BANNER AGGIORNAMENTO AUTOMATICO -->
   <div id="updateBanner" class="update-banner hidden">
-    <span>🔄 Nuova versione disponibile!</span>
+    <span>🔄 Nuova versione v2.0 disponibile!</span>
     <button id="applyUpdateBtn" class="btn btn-accent" style="padding: 6px 11px; font-size: 0.78rem;" type="button">Aggiorna ora</button>
   </div>
 
   <!-- 1. SCHERMATA PIN -->
-  <div id="lockScreen" class="center-box card">
-    <img src="icon.svg" alt="Logo" class="brand-logo-lg" onerror="this.style.display='none'" />
-    <h1 style="text-align: center; font-size: 1.35rem; margin-bottom: 6px;">Prenotazione Partite</h1>
-    <p style="text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 16px;">
+  <div id="lockScreen" class="center-box card card-walkout-hero">
+    <img src="icon.svg" alt="Logo Esagono Walkout 8v8" class="brand-logo-lg" onerror="this.style.display='none'" />
+    <h1 style="font-family: var(--font-display); text-align: center; font-size: 1.7rem; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px;">
+      Prenotazione Partite <span style="color: var(--gold);">8v8</span>
+    </h1>
+    <p style="text-align: center; color: var(--muted); font-size: 0.86rem; margin-bottom: 16px;">
       Inserisci il <strong>PIN del gruppo</strong> (oppure il <strong>PIN Admin</strong> se sei un organizzatore).
     </p>
     <form id="pinForm">
       <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN gruppo o PIN Admin" autocomplete="off" required />
       <div id="pinError" class="error-text"></div>
-      <button type="submit" class="btn btn-primary btn-full">Entra</button>
+      <button type="submit" class="btn btn-primary btn-full">Entra nello Spogliatoio</button>
     </form>
   </div>
 
-  <!-- 2. SCHERMATA CREAZIONE / MODIFICA FIGURINA (CON WIZARD STILE FC + PIN PERSONALE) -->
-  <div id="profileScreen" class="center-box card hidden">
+  <!-- 2. SCHERMATA CREAZIONE / MODIFICA FIGURINA (WIZARD STILE FC + PIN PERSONALE + ELIMINA ADMIN) -->
+  <div id="profileScreen" class="center-box card card-walkout-hero hidden">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-      <h2 id="profileScreenTitle" style="font-size: 1.15rem;">🃏 Crea la tua Figurina</h2>
+      <h2 id="profileScreenTitle" style="font-family: var(--font-display); font-size: 1.32rem; text-transform: uppercase;">🃏 Crea la tua Figurina</h2>
       <button id="cancelProfileBtn" class="btn-icon hidden" type="button">Annulla</button>
     </div>
-    <p id="profileScreenSub" style="color: var(--muted); font-size: 0.84rem; margin-bottom: 12px;">
+    <p id="profileScreenSub" style="color: var(--muted); font-size: 0.83rem; margin-bottom: 12px;">
       Compila la tua scheda al primo accesso e proteggila con un PIN personale. Potrai cambiare foto quando vuoi.
     </p>
 
@@ -909,7 +1094,7 @@
         <option value="">-- Crea nuova figurina qui sotto --</option>
       </select>
 
-      <div id="existingPlayerPinBox" class="hidden" style="margin-top: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 11px;">
+      <div id="existingPlayerPinBox" class="hidden" style="margin-top: 10px; background: rgba(8, 13, 25, 0.8); border: 1px solid var(--border-strong); border-radius: 11px; padding: 11px;">
         <div id="existingPlayerPinPrompt" style="font-size: 0.83rem; font-weight: 700; margin-bottom: 8px;"></div>
         <div style="display: flex; gap: 8px;">
           <input type="password" id="existingPlayerPinInput" inputmode="numeric" maxlength="6" placeholder="PIN personale (4 cifre)" />
@@ -982,8 +1167,8 @@
             <span id="fcLiveRoleVal" class="fc-ovr-role">MEZ</span>
           </div>
           <div style="flex: 1; min-width: 0;">
-            <div id="fcLiveNameVal" style="font-weight: 800; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Giocatore</div>
-            <div style="margin-top: 3px;">${""}<span id="fcLiveStarsWrap"></span></div>
+            <div id="fcLiveNameVal" style="font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Giocatore</div>
+            <div style="margin-top: 2px;"><span id="fcLiveStarsWrap"></span></div>
             <div style="font-size: 0.72rem; color: var(--muted); margin-top: 3px;">
               Overall pesato sul ruolo e stelle calcolati in automatico
             </div>
@@ -994,7 +1179,7 @@
 
         <!-- SEZIONE RISERVATA ALL'ADMIN IN MODIFICA FIGURINA -->
         <div id="adminProfileFields" class="hidden" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
-          <label class="field-label" style="margin-top: 0; color: #d8b4fe;">🛡️ Correzione Manuale Stelle (opzionale)</label>
+          <label class="field-label" style="margin-top: 0; color: #e9d5ff;">🛡️ Correzione Manuale Stelle (opzionale)</label>
           <div class="rating-stepper">
             <button type="button" id="profRatingMinus" class="step-btn">-½</button>
             <div id="profRatingDisplay"></div>
@@ -1002,7 +1187,7 @@
           </div>
 
           <div id="adminStatsEditWrap" class="hidden" style="margin-top: 12px;">
-            <label class="field-label" style="margin-top: 0; color: #d8b4fe;">🛡️ Correzione Manuale Statistiche</label>
+            <label class="field-label" style="margin-top: 0; color: #e9d5ff;">🛡️ Correzione Manuale Statistiche</label>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
               <div>
                 <span style="font-size: 0.7rem; color: var(--muted);">Pres.</span>
@@ -1031,29 +1216,48 @@
 
         <div id="profileError" class="error-text"></div>
         <button type="submit" class="btn btn-primary btn-full" style="margin-top: 6px;">✅ Salva Figurina</button>
+
+        <!-- TASTO ELIMINA FIGURINA (SOLO ADMIN SU FIGURINA ESISTENTE) -->
+        <button type="button" id="deletePlayerBtn" class="btn btn-danger btn-full hidden" style="margin-top: 10px;">
+          🗑️ Elimina Figurina dall'Album
+        </button>
       </div>
     </form>
   </div>
 
   <!-- 3. APP PRINCIPALE -->
   <div id="appScreen" class="container hidden">
-    <!-- BARRA SCHEDE -->
-    <div id="mainNavTabs" class="nav-tabs">
-      <button class="nav-tab active" data-tab="matchTab" type="button">⚽ Partita</button>
-      <button class="nav-tab" data-tab="albumTab" type="button">🃏 Album (<span id="tabAlbumCount">0</span>)</button>
-      <button class="nav-tab" data-tab="statsTab" type="button">📊 Stats</button>
-      <button id="adminLogNavTab" class="nav-tab admin-tab hidden" data-tab="logTab" type="button">📋 Log</button>
+    <!-- BARRA SCHEDE FISSA IN BASSO -->
+    <div class="bottom-nav-wrap">
+      <div id="mainNavTabs" class="nav-tabs">
+        <button class="nav-tab active" data-tab="matchTab" type="button">
+          <span class="tab-ico">⚽</span>
+          <span>Partita</span>
+        </button>
+        <button class="nav-tab" data-tab="albumTab" type="button">
+          <span class="tab-ico">🃏</span>
+          <span>Album (<span id="tabAlbumCount">0</span>)</span>
+        </button>
+        <button class="nav-tab" data-tab="statsTab" type="button">
+          <span class="tab-ico">📊</span>
+          <span>Stats</span>
+        </button>
+        <button id="adminLogNavTab" class="nav-tab admin-tab hidden" data-tab="logTab" type="button">
+          <span class="tab-ico">📋</span>
+          <span>Log</span>
+        </button>
+      </div>
     </div>
 
     <!-- SCHEDA 1: CONVOCAZIONI PARTITA -->
     <div id="matchTab">
-      <div class="card">
+      <div class="card card-walkout-hero">
         <div class="app-header">
           <div class="brand-row">
-            <img src="icon.svg" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
+            <img src="icon.svg" alt="Logo Esagono Walkout 8v8" class="brand-logo" onerror="this.style.display='none'" />
             <div>
-              <div class="app-title">Prenotazione Partite <span class="version-tag">v1.5</span></div>
-              <div style="font-size: 0.79rem; color: var(--muted); margin-top: 2px;">Dinamico: da 5 vs 5 fino a 8 vs 8</div>
+              <div class="app-title">Prenotazione Partite <span class="version-tag">v2.0</span></div>
+              <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">Formato dinamico: da 5 vs 5 fino a 8 vs 8</div>
             </div>
           </div>
           <div class="badges-stack">
@@ -1065,7 +1269,7 @@
         <!-- AVVISO QUANDO NESSUNA PARTITA È APERTA DALL'ADMIN -->
         <div id="closedMatchBox" class="closed-match-box hidden">
           <div style="font-size: 1.7rem; margin-bottom: 6px;">⏸️</div>
-          <div id="closedMatchTitle" style="font-weight: 800; font-size: 1rem; margin-bottom: 4px;">
+          <div id="closedMatchTitle" style="font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; text-transform: uppercase; margin-bottom: 4px;">
             Nessuna partita in programma
           </div>
           <p id="closedMatchDesc" style="font-size: 0.83rem; color: var(--muted); margin-bottom: 12px;">
@@ -1093,7 +1297,13 @@
           <div class="format-banner">
             <div class="format-top">
               <span id="formatPill" class="format-pill">Verso il 5 vs 5 (0/10)</span>
-              <span id="totalCountPill" style="font-size: 0.82rem; font-weight: 700;">0 iscritti</span>
+              <span id="totalCountPill" style="font-family: var(--font-display); font-size: 0.96rem; font-weight: 800; color: var(--gold);">0 iscritti</span>
+            </div>
+            <div class="walkout-steps-bar">
+              <div id="seg10" class="walkout-step">10 · 5v5</div>
+              <div id="seg12" class="walkout-step">12 · 6v6</div>
+              <div id="seg14" class="walkout-step">14 · 7v7</div>
+              <div id="seg16" class="walkout-step">16 · 8v8</div>
             </div>
             <div id="formatSub" class="format-sub">Servono almeno 10 giocatori per avviare il 5 vs 5.</div>
           </div>
@@ -1148,13 +1358,13 @@
       <div id="startersCard" class="card">
         <div class="section-title">
           <span id="startersTitle">In campo (5 vs 5 → 8 vs 8)</span>
-          <span id="startersBadge">0</span>
+          <span id="startersBadge" style="color: var(--gold);">0</span>
         </div>
         <ul id="startersList" class="player-list"></ul>
       </div>
 
       <!-- ATTESA PARI -->
-      <div id="waitingCard" class="card hidden" style="border-color: rgba(56, 189, 248, 0.45);">
+      <div id="waitingCard" class="card hidden" style="border-color: var(--border-strong);">
         <div class="section-title">
           <span style="color: var(--accent);">In attesa del compagno pari</span>
           <span>+1 per salire</span>
@@ -1165,7 +1375,7 @@
       <!-- RISERVE -->
       <div id="reservesCard" class="card hidden">
         <div class="section-title">
-          <span>Riserve 8 vs 8 (Subentro automatico)</span>
+          <span style="color: var(--warning);">Riserve 8 vs 8 (Subentro automatico)</span>
           <span id="reservesBadge">0</span>
         </div>
         <ul id="reservesList" class="player-list"></ul>
@@ -1180,13 +1390,13 @@
 
     <!-- SCHEDA 2: ALBUM FIGURINE ROSA -->
     <div id="albumTab" class="hidden">
-      <div class="card">
-        <div class="app-header" style="margin-bottom: 6px;">
+      <div class="card card-walkout-hero">
+        <div class="app-header" style="margin-bottom: 4px;">
           <div>
-            <div class="app-title">🃏 Album Figurine Gruppo</div>
-            <div id="albumSubtitle" style="font-size: 0.8rem; color: var(--muted);">Overall FC, ruoli, stelle e presenze</div>
+            <div class="app-title">🃏 Album Figurine Walkout</div>
+            <div id="albumSubtitle" style="font-size: 0.8rem; color: var(--muted);">Overall FC, fasce Speciale/Oro/Argento/Bronzo e stelle</div>
           </div>
-          <button id="copyNumbersBtn" class="btn-icon" type="button">📋 Lista Numeri</button>
+          <button id="copyNumbersBtn" class="btn-icon" type="button">📋 Numeri</button>
         </div>
       </div>
       <div id="figurineGrid" class="figurine-grid"></div>
@@ -1194,7 +1404,7 @@
 
     <!-- SCHEDA 3: STORICO PARTITE & STATISTICHE -->
     <div id="statsTab" class="hidden">
-      <div class="card">
+      <div class="card card-walkout-hero">
         <div class="section-title">
           <span>🏆 Classifica Marcatori & Presenze</span>
         </div>
@@ -1217,7 +1427,7 @@
       <!-- REGISTRA RISULTATO: SOLO ADMIN -->
       <div id="adminRecordMatchCard" class="card hidden">
         <div class="section-title">
-          <span>🛡️ Registra Risultato & Video Partita</span>
+          <span style="color: #e9d5ff;">🛡️ Registra Risultato & Video Partita</span>
         </div>
         <form id="recordMatchForm" style="display: flex; flex-direction: column; gap: 9px;">
           <input type="text" id="recMatchTitle" placeholder="Data / Titolo partita (es. Lunedì 7 Dic)" required />
@@ -1233,7 +1443,7 @@
           </div>
 
           <!-- ASSEGNAZIONE RAPIDA GOL E ASSIST -->
-          <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px;">
+          <div style="background: rgba(8, 13, 25, 0.78); border: 1px solid var(--border); border-radius: 10px; padding: 9px;">
             <label class="field-label" style="margin-top: 0;">⚽ Assegna Gol & Assist (aggiorna classifica)</label>
             <div style="display: flex; gap: 6px;">
               <select id="recEventPlayerSelect" style="flex: 1;">
@@ -1267,7 +1477,7 @@
 
     <!-- SCHEDA 4: REGISTRO LOG ATTIVITÀ (SOLO ADMIN) -->
     <div id="logTab" class="hidden">
-      <div class="card">
+      <div class="card card-walkout-hero">
         <div class="app-header" style="margin-bottom: 6px;">
           <div>
             <div class="app-title">📋 Log Attività Gruppo</div>
@@ -1415,9 +1625,9 @@
 
       <!-- UTILITY GENERAZIONE ICONE PNG PER GITHUB / IPHONE -->
       <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
-        <label class="field-label" style="margin-top: 0; color: var(--accent);">🎨 Pacchetto Icone iPhone & Android</label>
+        <label class="field-label" style="margin-top: 0; color: var(--accent);">🎨 Pacchetto Icone Esagono Walkout 8v8</label>
         <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;">
-          Scarica le due icone PNG ufficiali (192px e 512px) da caricare nella cartella principale di GitHub per l'icona sulla schermata Home.
+          Scarica le due icone PNG ufficiali (192px e 512px) del nuovo logo Esagono Walkout 8v8 da caricare nella cartella principale di GitHub.
         </p>
         <button type="button" id="exportPwaIconsBtn" class="btn btn-accent btn-full" style="font-size: 0.83rem;">
           ⬇️ Scarica icon-192.png e icon-512.png
@@ -1438,7 +1648,7 @@
 
       <!-- REGOLAZIONE STELLE: VISIBILE SOLO AGLI ADMIN -->
       <details id="adminSkillsDetails" class="hidden" style="margin-bottom: 10px;">
-        <summary style="font-size: 0.82rem; color: #d8b4fe; cursor: pointer; font-weight: 700;">
+        <summary style="font-size: 0.82rem; color: #e9d5ff; cursor: pointer; font-weight: 700;">
           🛡️ Regola stelle giocatori (0.5 → 5.0)
         </summary>
         <div id="skillList" style="max-height: 185px; overflow-y: auto; margin-top: 8px;"></div>
@@ -1611,6 +1821,13 @@
       if (player.fcStats) return computeFcOverall(player.fcStats, player.primaryRole);
       const r = normalizeRating(player.rating ?? player.level ?? 3.0);
       return Math.round(48 + r * 7.5);
+    }
+
+    function getCardTierClass(ovr) {
+      if (ovr >= 85) return "tier-special";
+      if (ovr >= 75) return "tier-gold";
+      if (ovr >= 65) return "tier-silver";
+      return "tier-bronze";
     }
 
     document.getElementById("guestRoleSelect").innerHTML = ROLES.map(r =>
@@ -1832,11 +2049,11 @@
       let svgs = "";
       for (let i = 1; i <= 5; i++) {
         if (r >= i) {
-          svgs += `<svg width="14" height="14" viewBox="0 0 24 24" fill="#eab308"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+          svgs += `<svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
         } else if (r >= i - 0.5) {
           const gid = "hg_" + i + "_" + Math.random().toString(36).slice(2, 6);
           svgs += `<svg width="14" height="14" viewBox="0 0 24 24">
-            <defs><linearGradient id="${gid}"><stop offset="50%" stop-color="#eab308"/><stop offset="50%" stop-color="#334155"/></linearGradient></defs>
+            <defs><linearGradient id="${gid}"><stop offset="50%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#334155"/></linearGradient></defs>
             <path fill="url(#${gid})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
           </svg>`;
         } else {
@@ -1858,6 +2075,7 @@
       ["matchTab", "albumTab", "statsTab", "logTab"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
       });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     document.querySelectorAll(".nav-tab").forEach(tab => {
@@ -1925,7 +2143,7 @@
     });
 
     document.getElementById("unlockAdminBtn").addEventListener("click", async () => {
-      const code = prompt("Inserisci il PIN Admin per sbloccare i controlli organizzatrice:");
+      const code = prompt("Inserisci il PIN Admin per sbloccare i controlli organizzatore:");
       if (code === null) return;
       if (code.trim() === ADMIN_PIN) {
         localStorage.setItem("calcio_is_admin", "1");
@@ -1995,7 +2213,6 @@
             } catch (_) {}
           }
 
-          // Verifica PIN personale se l'Admin ha cambiato il PIN mentre l'utente era salvato
           if (myId && state.players[myId] && !isCurrentUserAdmin()) {
             const storedPin = localStorage.getItem("calcio_my_player_pin");
             const actualPin = state.players[myId].personalPin;
@@ -2185,7 +2402,7 @@
     });
 
     // =========================================================
-    // PROFILO GIOCATORE (CREAZIONE STEP 1->2 FC / MODIFICA ADMIN)
+    // PROFILO GIOCATORE (CREAZIONE STEP 1->2 FC / MODIFICA & ELIMINA ADMIN)
     // =========================================================
     function showProfileWizardStep(stepNum) {
       document.getElementById("profileStep1").classList.toggle("hidden", stepNum !== 1);
@@ -2213,13 +2430,14 @@
       document.getElementById("cancelProfileBtn").classList.toggle("hidden", !myId);
 
       document.getElementById("profileScreenTitle").textContent = isEditingExisting
-        ? `✏️ Modifica Figurina: ${state.players[targetPlayerId].name}`
+        ? `✏️ Modifica: ${state.players[targetPlayerId].name}`
         : "🃏 Crea la tua Figurina";
 
       document.getElementById("existingPlayersWrap").classList.toggle("hidden", isEditingExisting || Object.keys(state.players).length === 0);
       document.getElementById("existingPlayerPinBox").classList.add("hidden");
       document.getElementById("adminProfileFields").classList.toggle("hidden", !admin);
       document.getElementById("adminStatsEditWrap").classList.toggle("hidden", !(admin && isEditingExisting));
+      document.getElementById("deletePlayerBtn").classList.toggle("hidden", !(admin && isEditingExisting));
       document.getElementById("profPinLabel").textContent = (admin && isEditingExisting)
         ? "🛡️ PIN Personale Giocatore (visibile/modificabile da Admin)"
         : "🔐 Scegli un PIN Personale (4 cifre)";
@@ -2259,6 +2477,44 @@
       checkNumberAvailability();
       renderRoleSelectors();
     }
+
+    // Eliminazione definitiva figurina dall'Album (solo Admin)
+    document.getElementById("deletePlayerBtn").addEventListener("click", async () => {
+      if (!isCurrentUserAdmin() || !editingTargetPlayerId || !state.players[editingTargetPlayerId]) return;
+
+      const targetId = editingTargetPlayerId;
+      const targetPlayer = state.players[targetId];
+      const confirmMsg = `Vuoi eliminare definitivamente "${targetPlayer.name}" dall'Album?\nLa scheda e l'eventuale prenotazione attiva verranno rimosse.`;
+      if (!confirm(confirmMsg)) return;
+
+      const activeSignup = state.signups.find(s => s.playerId === targetId);
+
+      if (isFirebaseConfigured) {
+        await ensureFirebaseAuth();
+        await remove(ref(db, `players/${targetId}`));
+        if (activeSignup) {
+          await remove(ref(db, `match/signups/${activeSignup.id}`));
+        }
+      } else {
+        delete state.players[targetId];
+        if (activeSignup) {
+          state.signups = state.signups.filter(s => s.id !== activeSignup.id);
+        }
+        saveLocalState();
+      }
+
+      if (localStorage.getItem("calcio_my_player_id") === targetId) {
+        localStorage.removeItem("calcio_my_player_id");
+        localStorage.removeItem("calcio_my_player_pin");
+      }
+
+      await logActivity("profile", "Figurina Eliminata", `Eliminata definitivamente la figurina di ${targetPlayer.name} dall'Album`);
+
+      isProfileFormOpen = false;
+      editingTargetPlayerId = null;
+      showToast(`Figurina di ${targetPlayer.name} eliminata!`);
+      checkRoute();
+    });
 
     document.getElementById("goToStep2Btn").addEventListener("click", () => {
       const name = document.getElementById("profNameInput").value.trim();
@@ -2366,7 +2622,6 @@
         list.map(p => `<option value="${p.id}">${p.jerseyNumber ? "#" + p.jerseyNumber + " " : ""}${escapeHtml(p.name)} (${getRoleInfo(p.primaryRole).code})</option>`).join("");
     }
 
-    // Sblocco figurina esistente con PIN personale (o impostazione iniziale per schede legacy)
     document.getElementById("existingPlayerSelect").addEventListener("change", (e) => {
       const id = e.target.value;
       const pinBox = document.getElementById("existingPlayerPinBox");
@@ -2409,7 +2664,6 @@
           return;
         }
       } else {
-        // Prima impostazione PIN su figurina legacy
         if (isFirebaseConfigured) {
           await ensureFirebaseAuth();
           await update(ref(db, `players/${id}`), { personalPin: entered });
@@ -2723,7 +2977,7 @@
     });
 
     // =========================================================
-    // ESPORTATORE ICONE PNG (192x192 e 512x512) PER IPHONE/ANDROID
+    // ESPORTATORE ICONE PNG (LOGO 2 · ESAGONO WALKOUT 8v8)
     // =========================================================
     function drawAppCrestPng(size) {
       const canvas = document.createElement("canvas");
@@ -2732,70 +2986,76 @@
       const ctx = canvas.getContext("2d");
       const s = size / 512;
 
-      ctx.fillStyle = "#0b1120";
+      // Sfondo ossidiana
+      const bgGrad = ctx.createRadialGradient(256 * s, 140 * s, 30 * s, 256 * s, 256 * s, 380 * s);
+      bgGrad.addColorStop(0, "#13203b");
+      bgGrad.addColorStop(1, "#05070d");
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, size, size);
 
-      ctx.strokeStyle = "#263554";
-      ctx.lineWidth = 8 * s;
-      ctx.strokeRect(14 * s, 14 * s, 484 * s, 484 * s);
-
+      // Esagono esterno ciano -> oro
+      const outerHex = [
+        [256, 46], [438, 151], [438, 361], [256, 466], [74, 361], [74, 151]
+      ];
       ctx.beginPath();
-      ctx.moveTo(256 * s, 68 * s);
-      ctx.lineTo(404 * s, 122 * s);
-      ctx.lineTo(404 * s, 252 * s);
-      ctx.bezierCurveTo(404 * s, 348 * s, 338 * s, 416 * s, 256 * s, 448 * s);
-      ctx.bezierCurveTo(174 * s, 416 * s, 108 * s, 348 * s, 108 * s, 252 * s);
-      ctx.lineTo(108 * s, 122 * s);
+      outerHex.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s));
       ctx.closePath();
-      ctx.fillStyle = "#131c31";
+      ctx.fillStyle = "#090f1e";
       ctx.fill();
-      ctx.strokeStyle = "#10b981";
+
+      const hexGrad = ctx.createLinearGradient(74 * s, 46 * s, 438 * s, 466 * s);
+      hexGrad.addColorStop(0, "#00f0ff");
+      hexGrad.addColorStop(0.55, "#38bdf8");
+      hexGrad.addColorStop(1, "#fbbf24");
+      ctx.strokeStyle = hexGrad;
       ctx.lineWidth = 16 * s;
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 6 * s;
-      ctx.beginPath();
-      ctx.moveTo(132 * s, 248 * s);
-      ctx.lineTo(380 * s, 248 * s);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(256 * s, 248 * s, 54 * s, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(256 * s, 248 * s, 68 * s, 0, Math.PI * 2);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fill();
-      ctx.strokeStyle = "#0b1120";
-      ctx.lineWidth = 8 * s;
-      ctx.stroke();
-
-      const pts = [
-        [256, 214], [286, 236], [275, 271], [237, 271], [226, 236]
+      // Esagono interno sottile
+      const innerHex = [
+        [256, 76], [412, 166], [412, 346], [256, 436], [100, 346], [100, 166]
       ];
       ctx.beginPath();
-      pts.forEach(([px, py], i) => {
-        if (i === 0) ctx.moveTo(px * s, py * s);
-        else ctx.lineTo(px * s, py * s);
-      });
+      innerHex.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s));
       ctx.closePath();
-      ctx.fillStyle = "#0b1120";
-      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
+      ctx.lineWidth = 4 * s;
+      ctx.stroke();
 
-      ctx.fillStyle = "#eab308";
+      // Linee centrocampo stilizzate
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.18)";
+      ctx.lineWidth = 4 * s;
+      ctx.beginPath();
+      ctx.moveTo(116 * s, 256 * s);
+      ctx.lineTo(396 * s, 256 * s);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(256 * s, 256 * s, 68 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Stella d'oro in alto
+      ctx.fillStyle = "#fbbf24";
       ctx.beginPath();
       const star = [
-        [256, 96], [265, 115], [286, 118], [271, 132], [275, 153],
-        [256, 143], [237, 153], [241, 132], [226, 118], [247, 115]
+        [256, 102], [266, 123], [289, 126], [272, 142], [276, 165],
+        [256, 154], [236, 165], [240, 142], [223, 126], [246, 123]
       ];
-      star.forEach(([sx, sy], i) => {
-        if (i === 0) ctx.moveTo(sx * s, sy * s);
-        else ctx.lineTo(sx * s, sy * s);
-      });
+      star.forEach(([sx, sy], i) => i === 0 ? ctx.moveTo(sx * s, sy * s) : ctx.lineTo(sx * s, sy * s));
       ctx.closePath();
       ctx.fill();
+
+      // Testo centrale "8v8"
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `900 ${Math.round(118 * s)}px "Barlow Condensed", sans-serif`;
+      ctx.fillText("8v8", 256 * s, 254 * s);
+
+      // Badge "WALKOUT" / pentagono inferiore
+      ctx.fillStyle = "#00f0ff";
+      ctx.font = `800 ${Math.round(28 * s)}px "Barlow Condensed", sans-serif`;
+      ctx.fillText("MATCH HUB", 256 * s, 344 * s);
 
       return canvas.toDataURL("image/png");
     }
@@ -2869,6 +3129,22 @@
         waiting: [],
         reserves: signups.slice(MAX_PLAYERS)
       };
+    }
+
+    function updateWalkoutStepsBar(count) {
+      const milestones = [
+        { id: "seg10", target: 10 },
+        { id: "seg12", target: 12 },
+        { id: "seg14", target: 14 },
+        { id: "seg16", target: 16 }
+      ];
+      milestones.forEach((m, idx) => {
+        const el = document.getElementById(m.id);
+        if (!el) return;
+        const prevTarget = idx === 0 ? 0 : milestones[idx - 1].target;
+        el.classList.toggle("reached", count >= m.target);
+        el.classList.toggle("building", count > prevTarget && count < m.target);
+      });
     }
 
     // =========================================================
@@ -3022,7 +3298,7 @@
     });
 
     // =========================================================
-    // RENDER INTERFACCIA, ALBUM STILE FC, STATS & LOG ADMIN
+    // RENDER INTERFACCIA, ALBUM STILE FC WALKOUT, STATS & LOG ADMIN
     // =========================================================
     function getPlayerAvatarHtml(playerObj, fallbackName) {
       const photo = playerObj?.photo;
@@ -3176,6 +3452,7 @@
 
       if (matchOpen) {
         const buckets = computeMatchBuckets(state.signups);
+        updateWalkoutStepsBar(state.signups.length);
         document.getElementById("formatPill").textContent = buckets.modeLabel;
         document.getElementById("formatSub").textContent = buckets.subLabel;
         document.getElementById("totalCountPill").textContent = `${state.signups.length} iscritti`;
@@ -3271,8 +3548,8 @@
     function renderAlbum(rosterArr, admin, myId) {
       const grid = document.getElementById("figurineGrid");
       document.getElementById("albumSubtitle").textContent = admin
-        ? "Modalità Admin: tocca ✏️ per modificare qualsiasi card (parametri FC, stelle, stats, PIN)."
-        : "Overall FC, abilità, stelle e presenze. Tocca 📷 sulla tua card per aggiornare la foto.";
+        ? "Modalità Admin: tocca ✏️ per modificare o eliminare qualsiasi figurina."
+        : "Carte Walkout (85+ Speciale · 75+ Oro · 65+ Argento · <65 Bronzo). Tocca 📷 sulla tua per foto/PIN.";
 
       if (rosterArr.length === 0) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Nessuna figurina registrata ancora.</div>`;
@@ -3283,6 +3560,7 @@
         const st = p.stats || { presences: 0, wins: 0, goals: 0, assists: 0 };
         const rating = normalizeRating(p.rating ?? p.level ?? 3.0);
         const ovr = getPlayerDisplayOvr(p);
+        const tierClass = getCardTierClass(ovr);
         const fc = normalizeFcStats(p.fcStats);
         const fcLabels = p.primaryRole === "POR" ? FC_LABELS_GK : FC_LABELS_OUTFIELD;
         const isMine = myId && p.id === myId;
@@ -3306,7 +3584,7 @@
         }
 
         return `
-          <div class="figurine-card">
+          <div class="figurine-card ${tierClass}">
             <div>
               <div class="fig-top-row">
                 <div class="fig-ovr-badge">
@@ -3320,7 +3598,7 @@
               <div style="min-height: 18px;">
                 ${(p.secondaryRoles || []).map(c => `<span class="role-tag dept-${getRoleInfo(c).dept} role-sec" style="margin: 0 2px;">${c}</span>`).join("")}
               </div>
-              <div style="margin-top: 4px;">${renderStarsHtml(rating, true)}</div>
+              <div style="margin-top: 3px;">${renderStarsHtml(rating, true)}</div>
               ${fcGridHtml}
             </div>
             <div>
@@ -3416,7 +3694,6 @@
         await ensureFirebaseAuth();
       }
 
-      // Storno automatico delle statistiche salvate in quella partita
       const deltas = target.appliedDeltas || {};
       for (const [playerId, d] of Object.entries(deltas)) {
         const p = state.players[playerId];
@@ -3833,7 +4110,7 @@
         const jNum = prof?.jerseyNumber || p.jerseyNumber;
         return `
           <li class="team-player-row">
-            <div class="avatar-circle" style="width:28px; height:28px; font-size:0.7rem;">${getPlayerAvatarHtml(prof, p.name)}</div>
+            <div class="avatar-circle" style="width:28px; height:28px; font-size:0.74rem;">${getPlayerAvatarHtml(prof, p.name)}</div>
             <div style="min-width:0;">
               <div>
                 <span class="role-tag dept-${info.dept}">${info.code}</span>
@@ -3867,7 +4144,7 @@
       canvas.height = height;
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "#0b1120";
+      ctx.fillStyle = "#05070d";
       ctx.fillRect(0, 0, width, height);
 
       ctx.fillStyle = "#f8fafc";
@@ -3881,14 +4158,14 @@
       ctx.font = "bold 19px sans-serif";
       ctx.fillText(`${cfg.teamAIcon} ${cfg.teamAName.toUpperCase()}${lastGeneratedTeams.whiteRotatingGk ? " (Portiere a giro)" : ""}`, 28, 102);
 
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = "#00f0ff";
       ctx.fillText(`${cfg.teamBIcon} ${cfg.teamBName.toUpperCase()}${lastGeneratedTeams.colorRotatingGk ? " (Portiere a giro)" : ""}`, width / 2 + 16, 102);
 
       const drawPlayerRow = async (p, x, y) => {
         const prof = p.playerId ? state.players[p.playerId] : null;
         const jNum = prof?.jerseyNumber || p.jerseyNumber;
 
-        ctx.fillStyle = "#131c31";
+        ctx.fillStyle = "#0d1322";
         ctx.fillRect(x, y, width / 2 - 44, 56);
 
         if (prof?.photo) {
@@ -3899,7 +4176,7 @@
             img.src = prof.photo;
           });
         } else {
-          ctx.fillStyle = "#1e293b";
+          ctx.fillStyle = "#162038";
           ctx.fillRect(x + 6, y + 6, 44, 44);
           ctx.fillStyle = "#94a3b8";
           ctx.font = "bold 14px sans-serif";
