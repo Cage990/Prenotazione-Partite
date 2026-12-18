@@ -1,4 +1,4 @@
-const CACHE_NAME = "partite-8v8-v2.0";
+const CACHE_NAME = "partite-8v8-v2.1";
 
 const CORE_ASSETS = [
   "./",
@@ -9,21 +9,18 @@ const CORE_ASSETS = [
   "./icon-512.png"
 ];
 
-// Installazione: mette in cache i file principali della v2.0
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
 });
 
-// Attivazione immediata quando l'utente preme "Aggiorna ora" nel banner
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
 });
 
-// Attivazione: elimina le vecchie cache delle versioni precedenti
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -36,7 +33,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Strategia Network-First per i file dell'app (sempre aggiornati se c'è rete, offline da cache)
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
