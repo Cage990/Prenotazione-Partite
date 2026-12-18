@@ -4,6 +4,16 @@ Tutte le novità, i miglioramenti e le correzioni introdotte nelle varie version
 
 ---
 
+## [v2.1] - 2026-12-18
+### 🎬 Highlights, Tabellino & Scaletta YouTube
+- **Modale Revisione Highlights:** Aggiunto accesso dall'Archivio Partite (`🎬 Revisiona Highlights & Scaletta`) con player YouTube embed e salto diretto al secondo dell'evento.
+- **Import JSON eventi:** Importazione di file `partita_*_eventi.json` sul nodo Firebase Realtime Database `highlights/{matchId}` (riservata agli Admin).
+- **Conferma idempotente:** Assegnazione di tipo (`gol`, `parata`, `palo`, `occasione`), squadra e giocatore con aggiornamento/storno sicuro dei gol in `players/{id}/stats`.
+- **Export scaletta YouTube:** Copia rapida e download `.txt` dei capitoli generati dagli eventi confermati (con filtro anti-duplicati sotto i 10 secondi).
+- **Cache PWA:** Aggiornato `CACHE_NAME` in `sw.js` a `partite-8v8-v2.1` per il banner di aggiornamento.
+
+---
+
 ## [v2.0] - 2026-12-12
 ### 🎨 Restyling EA FC Walkout & Nuovo Logo Esagono 8v8
 - **Nuova interfaccia EA FC Walkout:** Ridisegnata l'intera grafica con palette ossidiana, bagliori ciano/oro, card traslucide, tipografia sportiva condensata (`Barlow Condensed`), barra segmentata di avanzamento convocazioni (`10` → `12` → `14` → `16`) e barra di navigazione fissa in basso per l'uso a una mano su smartphone.
