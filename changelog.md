@@ -4,6 +4,16 @@ Tutte le novità, i miglioramenti e le correzioni introdotte nelle varie version
 
 ---
 
+## [v2.1.1] - 2026-12-19
+### 🎬 Highlights, Album & Permessi
+- **Tipo `autogol` e campo libero (`altro`):** Aggiunta la voce `autogol` (esclusa dal conteggio gol giocatore in classifica e gestita nella scaletta YouTube) e la modalità `altro (libero)` con campo testo per voci personalizzate (es. `fallo`, `rigore`).
+- **Nessun video di default:** Rimosso il fallback fisso `YH7Fkre7Qq8` in `extractYouTubeId`; l'`<iframe>` viene incorporato solo se è presente un link/ID YouTube valido, con avviso dedicato in caso contrario.
+- **Import JSON più robusto:** Aggiunti `try/catch`, reset di `input.value` in `finally`, supporto sia ad `eventi` che a `events` e messaggi di errore più chiari.
+- **Album Figurine allineato alla v2.0:** Ripristinati foto o iniziali, numero di maglia, ruoli secondari, stelle e griglia attributi FC (con etichette dedicate per i portieri).
+- **Regole Firebase Realtime Database:** Aggiunto il nodo `highlights/$matchId` (`auth != null`) per risolvere il `PERMISSION_DENIED` in importazione.
+
+---
+
 ## [v2.1] - 2026-12-18
 ### 🎬 Highlights, Tabellino & Scaletta YouTube
 - **Modale Revisione Highlights:** Aggiunto accesso dall'Archivio Partite (`🎬 Revisiona Highlights & Scaletta`) con player YouTube embed e salto diretto al secondo dell'evento.
