@@ -130,7 +130,6 @@
     .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .slot-num { font-family: var(--font-display); width: 24px; height: 24px; border-radius: 7px; background: rgba(0, 230, 118, 0.16); color: var(--primary); font-weight: 800; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-    /* ALBUM FIGURINE (IDENTICO A 2.0) */
     .figurine-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 460px) { .figurine-grid { grid-template-columns: repeat(3, 1fr); } }
     .figurine-card { border-radius: 14px 14px 18px 18px; padding: 9px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
@@ -381,7 +380,7 @@
             <div><label class="field-label">Gol A</label><input type="number" id="recGoalsWhite" min="0" value="0" /></div>
             <div><label class="field-label">Gol B</label><input type="number" id="recGoalsColor" min="0" value="0" /></div>
           </div>
-          <input type="url" id="recVideoUrl" placeholder="Link YouTube (es. https://youtu.be/YH7Fkre7Qq8)" />
+          <input type="url" id="recVideoUrl" placeholder="Link YouTube (opzionale, es. https://youtu.be/...)" />
           <textarea id="recEventsText" rows="2" placeholder="Note..."></textarea>
           <label style="display:flex; gap:8px; font-size:0.83rem;"><input type="checkbox" id="closeMatchAfterRecordCheck" checked /> Chiudi prenotazioni</label>
           <button type="submit" class="btn btn-primary btn-full">Salva Partita</button>
@@ -415,8 +414,11 @@
         <h3 id="hlModalTitle">🎬 Highlights & Tabellino</h3>
         <button id="closeHighlightsModalBtn" class="btn-icon" type="button">Chiudi</button>
       </div>
-      <div style="margin-bottom:10px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:#05070d;">
+      <div id="hlYtWrap" style="margin-bottom:10px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:#05070d;">
         <iframe id="hlYtFrame" width="100%" height="240" src="" title="YouTube Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div id="hlYtEmptyBox" class="empty-state hidden" style="margin-bottom:10px;">
+        Nessun video YouTube collegato a questa partita. Inserisci il link in <strong>Registra Risultato</strong> (o nel campo <code>video_id</code> del JSON) per incorporarlo.
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:10px;">
         <div id="hlSummaryPill" style="font-size:0.78rem; color:var(--muted);">0 confermati · 0 da confermare</div>
@@ -511,6 +513,7 @@
       MEZ: { pac: 0.16, sho: 0.14, pas: 0.26, dri: 0.22, def: 0.10, phy: 0.12 }, EST: { pac: 0.26, sho: 0.14, pas: 0.20, dri: 0.26, def: 0.04, phy: 0.10 },
       TRQ: { pac: 0.16, sho: 0.20, pas: 0.26, dri: 0.28, def: 0.03, phy: 0.07 }, ATT: { pac: 0.22, sho: 0.32, pas: 0.10, dri: 0.20, def: 0.02, phy: 0.14 }
     };
+    const EVENT_PRESET_TYPES = ["gol", "autogol", "parata", "palo", "occasione", "altro"];
     const getDefaultFcStats = () => ({ pac: 68, sho: 68, pas: 68, dri: 68, def: 68, phy: 68 });
     const normalizeFcStats = (raw) => Object.fromEntries(FC_KEYS.map(k => [k, Math.min(99, Math.max(40, parseInt(raw?.[k], 10) || 68))]));
     const computeFcOverall = (fc, role) => Math.min(99, Math.max(40, Math.round(FC_KEYS.reduce((s, k) => s + normalizeFcStats(fc)[k] * (FC_ROLE_WEIGHTS[role]?.[k] || 1 / 6), 0))));
@@ -779,9 +782,38 @@
     }
 
     function extractYouTubeId(urlOrId) {
-      if (!urlOrId) return "YH7Fkre7Qq8";
-      const m = String(urlOrId).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : String(urlOrId).trim();
+      if (!urlOrId) return "";
+      const raw = String(urlOrId).trim();
+      const m = raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      if (m) return m[1];
+      return /^[A-Za-z0-9_-]{11}$/.test(raw) ? raw : "";
+    }
+
+    function resolveMatchVideoId(matchId) {
+      const doc = state.highlights?.[matchId];
+      const rec = state.history.find(h => h.id === matchId);
+      return extractYouTubeId(rec?.videoUrl) || extractYouTubeId(doc?.videoId);
+    }
+
+    function setHighlightsPlayer(videoId, startSec = 0, autoplay = false) {
+      const wrap = document.getElementById("hlYtWrap");
+      const emptyBox = document.getElementById("hlYtEmptyBox");
+      const frame = document.getElementById("hlYtFrame");
+      if (!videoId) {
+        frame.src = "";
+        wrap.classList.add("hidden");
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+      emptyBox.classList.add("hidden");
+      wrap.classList.remove("hidden");
+      const sec = Math.max(0, Number(startSec) || 0);
+      frame.src = `https://www.youtube-nocookie.com/embed/${videoId}?start=${sec}${autoplay ? "&autoplay=1" : ""}`;
+    }
+
+    function formatEventTypeLabel(ev) {
+      if (ev.tipo === "altro") return (ev.tipoCustom || "altro").trim() || "altro";
+      return ev.tipo || "occasione";
     }
 
     function formatYtChaptersText(matchHl, playersMap, cfg) {
@@ -795,8 +827,11 @@
         const pad = n => String(n).padStart(2, "0");
         const ts = h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
         const team = ev.squadra === "A" ? cfg.teamAName : ev.squadra === "B" ? cfg.teamBName : (ev.magliaRilevata || "");
-        const player = ev.giocatoreId && playersMap[ev.giocatoreId] ? playersMap[ev.giocatoreId].name : "";
-        const tipo = (ev.tipo || "occasione").replace(/^./, c => c.toUpperCase());
+        const player = ev.tipo === "autogol"
+          ? "Autogol"
+          : (ev.giocatoreId && playersMap[ev.giocatoreId] ? playersMap[ev.giocatoreId].name : "");
+        const tipoRaw = formatEventTypeLabel(ev);
+        const tipo = tipoRaw.replace(/^./, c => c.toUpperCase());
         lines.push(`${ts} ${[tipo, team, player].filter(Boolean).join(" - ")}`);
         lastSec = sec;
       }
@@ -824,32 +859,59 @@
         return;
       }
       const playersOpts = Object.values(state.players).sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
-      container.innerHTML = events.map((ev, idx) => `
-        <div class="log-item" data-hl-idx="${idx}">
-          <div class="log-item-top">
-            <strong>${ev.stato === "confermato" ? "✅" : ev.stato === "scartato" ? "🗑️" : "⏳"} ${escapeHtml(ev.inizioYt || "")} · Clip ${ev.clip || "-"}</strong>
-            <button type="button" class="btn-icon" data-seek-sec="${ev.inizioSec || 0}">▶ Salta</button>
+      const videoId = resolveMatchVideoId(matchId);
+
+      container.innerHTML = events.map((ev, idx) => {
+        const isPreset = EVENT_PRESET_TYPES.includes(ev.tipo);
+        const tipoSelectVal = isPreset ? ev.tipo : "altro";
+        const customText = isPreset ? (ev.tipoCustom || "") : (ev.tipo || "");
+        const hasPlayer = Boolean(ev.giocatoreId && state.players[ev.giocatoreId]);
+        const optsForEv = hasPlayer
+          ? playersOpts.replace(`value="${ev.giocatoreId}"`, `value="${ev.giocatoreId}" selected`)
+          : playersOpts;
+
+        return `
+          <div class="log-item" data-hl-idx="${idx}">
+            <div class="log-item-top">
+              <strong>${ev.stato === "confermato" ? "✅" : ev.stato === "scartato" ? "🗑️" : "⏳"} ${escapeHtml(ev.inizioYt || "")} · Clip ${ev.clip || "-"}</strong>
+              ${videoId ? `<button type="button" class="btn-icon" data-seek-sec="${ev.inizioSec || 0}">▶ Salta</button>` : ""}
+            </div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(ev.descrizione || "")}</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px;">
+              <select class="hl-tipo" ${!admin ? "disabled" : ""}>
+                <option value="gol" ${tipoSelectVal === "gol" ? "selected" : ""}>gol</option>
+                <option value="autogol" ${tipoSelectVal === "autogol" ? "selected" : ""}>autogol</option>
+                <option value="parata" ${tipoSelectVal === "parata" ? "selected" : ""}>parata</option>
+                <option value="palo" ${tipoSelectVal === "palo" ? "selected" : ""}>palo</option>
+                <option value="occasione" ${tipoSelectVal === "occasione" ? "selected" : ""}>occasione</option>
+                <option value="altro" ${tipoSelectVal === "altro" ? "selected" : ""}>altro (libero)</option>
+              </select>
+              <select class="hl-squadra" ${!admin ? "disabled" : ""}>
+                <option value="" ${!ev.squadra ? "selected" : ""}>Squadra...</option>
+                <option value="A" ${ev.squadra === "A" ? "selected" : ""}>${escapeHtml(state.matchConfig.teamAName)}</option>
+                <option value="B" ${ev.squadra === "B" ? "selected" : ""}>${escapeHtml(state.matchConfig.teamBName)}</option>
+              </select>
+              <select class="hl-giocatore" ${!admin ? "disabled" : ""}>
+                <option value="">Giocatore...</option>
+                ${optsForEv}
+              </select>
+            </div>
+            <input type="text" class="hl-tipo-custom ${tipoSelectVal === "altro" ? "" : "hidden"}" value="${escapeHtml(customText)}" placeholder="Scrivi tipo evento (es. fallo, rigore, recupero...)" style="margin-bottom:6px; padding:7px 10px; font-size:0.82rem;" ${!admin ? "disabled" : ""} />
+            ${admin ? `<div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary hl-confirm" style="padding:5px 10px; font-size:0.76rem; flex:1;">Conferma</button><button type="button" class="btn btn-danger hl-discard" style="padding:5px 10px; font-size:0.76rem;">Scarta</button></div>` : ""}
           </div>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(ev.descrizione || "")}</div>
-          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px;">
-            <select class="hl-tipo" ${!admin ? "disabled" : ""}>${["gol", "parata", "palo", "occasione"].map(t => `<option value="${t}" ${ev.tipo === t ? "selected" : ""}>${t}</option>`).join("")}</select>
-            <select class="hl-squadra" ${!admin ? "disabled" : ""}>
-              <option value="" ${!ev.squadra ? "selected" : ""}>Squadra...</option>
-              <option value="A" ${ev.squadra === "A" ? "selected" : ""}>${escapeHtml(state.matchConfig.teamAName)}</option>
-              <option value="B" ${ev.squadra === "B" ? "selected" : ""}>${escapeHtml(state.matchConfig.teamBName)}</option>
-            </select>
-            <select class="hl-giocatore" ${!admin ? "disabled" : ""}>
-              <option value="">Giocatore...</option>
-              ${playersOpts.replace(`value="${ev.giocatoreId}"`, `value="${ev.giocatoreId}" selected`)}
-            </select>
-          </div>
-          ${admin ? `<div style="display:flex; gap:6px;"><button type="button" class="btn btn-primary hl-confirm" style="padding:5px 10px; font-size:0.76rem; flex:1;">Conferma</button><button type="button" class="btn btn-danger hl-discard" style="padding:5px 10px; font-size:0.76rem;">Scarta</button></div>` : ""}
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      container.querySelectorAll(".hl-tipo").forEach(sel => sel.addEventListener("change", () => {
+        const card = sel.closest("[data-hl-idx]");
+        const inp = card.querySelector(".hl-tipo-custom");
+        inp.classList.toggle("hidden", sel.value !== "altro");
+        if (sel.value === "altro") inp.focus();
+      }));
 
       container.querySelectorAll("[data-seek-sec]").forEach(b => b.addEventListener("click", () => {
-        const vid = extractYouTubeId(state.highlights?.[matchId]?.videoId || state.history.find(h => h.id === matchId)?.videoUrl);
-        document.getElementById("hlYtFrame").src = `https://www.youtube-nocookie.com/embed/${vid}?start=${Number(b.dataset.seekSec) || 0}&autoplay=1`;
+        const vid = resolveMatchVideoId(matchId);
+        setHighlightsPlayer(vid, Number(b.dataset.seekSec) || 0, true);
       }));
 
       if (admin) {
@@ -859,9 +921,14 @@
           const doc = structuredClone(state.highlights[matchId]);
           const ev = doc.events[idx];
           const prevPlayer = ev.goalStatPlayerId || null;
-          ev.tipo = card.querySelector(".hl-tipo").value;
+          const selectedTipo = card.querySelector(".hl-tipo").value;
+          const customTipo = card.querySelector(".hl-tipo-custom").value.trim();
+
+          ev.tipo = selectedTipo;
+          ev.tipoCustom = selectedTipo === "altro" ? (customTipo || "altro") : "";
           ev.squadra = card.querySelector(".hl-squadra").value || null;
           ev.giocatoreId = card.querySelector(".hl-giocatore").value || null;
+
           if (btn.classList.contains("hl-discard")) {
             if (prevPlayer) await adjustPlayerGoalStat(prevPlayer, -1);
             ev.goalStatPlayerId = null; ev.stato = "scartato";
@@ -874,7 +941,7 @@
           }
           await ensureFirebaseAuth();
           await set(ref(db, `highlights/${matchId}`), doc);
-          await logActivity("stats", "Highlight", `${ev.stato === "confermato" ? "Confermato" : "Scartato"} ${ev.inizioYt || ""} (${ev.tipo})`);
+          await logActivity("stats", "Highlight", `${ev.stato === "confermato" ? "Confermato" : "Scartato"} ${ev.inizioYt || ""} (${formatEventTypeLabel(ev)})`);
           renderHighlightsList(matchId);
         }));
       }
@@ -883,6 +950,7 @@
     document.getElementById("closeHighlightsModalBtn").addEventListener("click", () => {
       document.getElementById("highlightsModal").classList.add("hidden");
       document.getElementById("hlYtFrame").src = "";
+      activeHighlightsMatchId = null;
     });
 
     document.getElementById("hlImportJsonInput").addEventListener("change", async (e) => {
@@ -914,23 +982,30 @@
         }
 
         const rec = state.history.find(h => h.id === activeHighlightsMatchId);
+        const jsonVideoId = extractYouTubeId(parsed.video_id || parsed.videoId);
+        const recVideoId = extractYouTubeId(rec?.videoUrl);
         const payload = {
-          videoId: parsed.video_id || parsed.videoId || extractYouTubeId(rec?.videoUrl),
+          videoId: recVideoId || jsonVideoId || "",
           updatedAt: Date.now(),
-          events: rawEvents.map((ev, i) => ({
-            id: ev.id || `ev_${String(i + 1).padStart(2, "0")}`,
-            clip: ev.clip ?? null,
-            inizioSec: Number(ev.inizio_sec ?? ev.inizioSec ?? 0) || 0,
-            fineSec: Number(ev.fine_sec ?? ev.fineSec ?? 0) || 0,
-            inizioYt: ev.inizio_yt || ev.inizio_str || ev.inizioYt || "00:00",
-            tipo: ev.tipo || "occasione",
-            magliaRilevata: ev.squadra || ev.magliaRilevata || "da confermare",
-            squadra: null,
-            giocatoreId: null,
-            descrizione: ev.descrizione || "",
-            stato: "da_confermare",
-            goalStatPlayerId: null
-          }))
+          events: rawEvents.map((ev, i) => {
+            const rawTipo = String(ev.tipo || "occasione").trim();
+            const isPreset = EVENT_PRESET_TYPES.includes(rawTipo);
+            return {
+              id: ev.id || `ev_${String(i + 1).padStart(2, "0")}`,
+              clip: ev.clip ?? null,
+              inizioSec: Number(ev.inizio_sec ?? ev.inizioSec ?? 0) || 0,
+              fineSec: Number(ev.fine_sec ?? ev.fineSec ?? 0) || 0,
+              inizioYt: ev.inizio_yt || ev.inizio_str || ev.inizioYt || "00:00",
+              tipo: isPreset ? rawTipo : "altro",
+              tipoCustom: isPreset ? (ev.tipoCustom || "") : rawTipo,
+              magliaRilevata: ev.squadra || ev.magliaRilevata || "da confermare",
+              squadra: null,
+              giocatoreId: null,
+              descrizione: ev.descrizione || "",
+              stato: "da_confermare",
+              goalStatPlayerId: null
+            };
+          })
         };
 
         const authed = await ensureFirebaseAuth();
@@ -941,6 +1016,7 @@
 
         await set(ref(db, `highlights/${activeHighlightsMatchId}`), payload);
         state.highlights[activeHighlightsMatchId] = payload;
+        setHighlightsPlayer(resolveMatchVideoId(activeHighlightsMatchId), payload.events?.[0]?.inizioSec || 0, false);
         renderHighlightsList(activeHighlightsMatchId);
         showToast(`Importati ${payload.events.length} eventi!`);
       } catch (err) {
@@ -1050,7 +1126,7 @@
         document.getElementById("hlModalTitle").textContent = `🎬 ${rec?.title || "Partita"}`;
         document.getElementById("hlImportJsonLabel").classList.toggle("hidden", !isCurrentUserAdmin());
         const doc = state.highlights?.[activeHighlightsMatchId] || { events: [] };
-        document.getElementById("hlYtFrame").src = `https://www.youtube-nocookie.com/embed/${extractYouTubeId(doc.videoId || rec?.videoUrl)}?start=${doc.events?.[0]?.inizioSec || 0}`;
+        setHighlightsPlayer(resolveMatchVideoId(activeHighlightsMatchId), doc.events?.[0]?.inizioSec || 0, false);
         renderHighlightsList(activeHighlightsMatchId);
         document.getElementById("highlightsModal").classList.remove("hidden");
       }
@@ -1195,7 +1271,7 @@
     document.getElementById("recordMatchForm").addEventListener("submit", async e => {
       e.preventDefault();
       await ensureFirebaseAuth();
-      await set(push(ref(db, "history")), { title: document.getElementById("recMatchTitle").value, goalsWhite: Number(document.getElementById("recGoalsWhite").value) || 0, goalsColor: Number(document.getElementById("recGoalsColor").value) || 0, videoUrl: document.getElementById("recVideoUrl").value, createdAt: Date.now() });
+      await set(push(ref(db, "history")), { title: document.getElementById("recMatchTitle").value, goalsWhite: Number(document.getElementById("recGoalsWhite").value) || 0, goalsColor: Number(document.getElementById("recGoalsColor").value) || 0, videoUrl: document.getElementById("recVideoUrl").value.trim(), createdAt: Date.now() });
       document.getElementById("recordMatchForm").reset();
       showToast("Partita salvata!");
     });
